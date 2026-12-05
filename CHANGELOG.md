@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.38.3 — 4 December 2026
+
+### Tests that run the real, installed extension
+
+Every automated check until now tested decision logic in Node or the UI against a stubbed
+`chrome.*`. None proved what the extension does once Chrome has loaded it, and branded
+Chrome ignores `--load-extension`, so that had been left to manual testing.
+
+`npm run test:installed` — or double-click **`dev/run-installed-tests.cmd`** — launches
+**Chrome for Testing** with the unpacked extension in a throwaway profile, drives the real
+pages over the DevTools protocol using Node's built-in WebSocket (no new dependencies), and
+reads back from Chrome what was actually deleted. The `.cmd` downloads Chrome for Testing
+into `dev/.cache/` (gitignored) the first time.
+
+Nineteen checks, all passing in Chrome for Testing 158:
+
+- the extension loads, its worker starts, and setup opens by itself on install
+- the setup page counts exactly the sites with session cookies, not an analytics-only one,
+  and unticking a site updates that count
+- on a fresh install the account button is disabled, candidates are counted, and the
+  compromise path is offered
+- **Clear this browser** works before setup is finished
+- Chrome confirms every non-kept session cookie is gone — low-risk ones included — while
+  the kept site keeps its cookie and the analytics-only site is untouched
+- the report records the emergency trigger, cleared locally with no website contacted, the
+  kept site skipped with its reason, and no claim of revocation or sign-out
+- **the account button acts on confirmed accounts only** (TESTING.md §D, until now manual):
+  a session cookie that appears after the extension's first look confirms an account by
+  itself — the sign-in the extension is meant to notice — while one present from the start
+  stays a candidate, and Chrome confirms only the confirmed account was cleared. Website
+  sign-out is switched off for this check so no real site is contacted.
+
+Every cookie is made up and lives only in the temporary profile, which is deleted
+afterwards. No website is visited. It proves nothing about website sign-out or remote token
+revocation; those still need a person, a real account and a second device.
+
+Two harness bugs were found and fixed before shipping. It failed about one run in three:
+a new tab briefly holds `about:blank`, whose `readyState` is already `complete`, so the
+popup was sometimes queried before it existed. It now waits for the right URL and treats a
+page that throws mid-navigation as "not yet" until a deadline. And every run took two
+minutes after finishing in two seconds, because each protocol call armed a timeout that was
+never cleared and held the process open. Both were confirmed fixed over twelve consecutive
+clean runs, with no Chrome process or profile left behind.
+
 ## 0.38.2 — 4 December 2026
 
 ### A real count while a long cleanup runs

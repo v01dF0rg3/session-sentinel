@@ -1,7 +1,7 @@
 # Testing
 
-Four layers. The first two are automated; the last two need a real browser, because the
-`chrome.*` APIs cannot run anywhere else.
+Five layers. The first three are automated; the last two need a person, because some
+things only a real profile with real accounts can show.
 
 ## 1. Decision logic (node)
 
@@ -129,7 +129,38 @@ extension's Chrome APIs. Add `print=1` to a preview's query string to render the
 styles on screen. This checks visual styling only; pagination still needs Chrome's print
 preview in the installed-extension check below.
 
-## 3. Built-in diagnostics (in Chrome, one click)
+## 3. Installed extension (automated, real Chrome)
+
+Double-click `dev/run-installed-tests.cmd`, or:
+
+```bash
+npm run test:installed
+```
+
+The only automated layer that proves anything about the extension once Chrome has loaded
+it. It launches **Chrome for Testing** with the unpacked extension in a throwaway profile,
+drives the real pages over the DevTools protocol, and reads back from Chrome what was
+actually deleted. Branded Chrome ignores `--load-extension`, which is why it needs Chrome
+for Testing; the `.cmd` downloads it into `dev/.cache/` (gitignored, about 150 MB) the first
+time, or run `npx @puppeteer/browsers install chrome@stable --path dev/.cache/browsers`.
+
+Every cookie is made up and created by the test inside that temporary profile, which is
+deleted afterwards. No website is visited and your own Chrome is never touched.
+
+It checks that the extension loads and opens setup by itself; that the setup page counts
+exactly the sites with session cookies; that on a fresh install the account button is
+disabled while the compromise path is offered; that **Clear this browser** works before
+setup is finished; that Chrome confirms every non-kept session cookie is gone, the Keep site
+kept and an analytics-only site untouched; and that the report claims local cleanup only.
+It also covers §D below automatically: a cookie that appears after first sight confirms an
+account, and the account button then clears that account and leaves the unconfirmed
+candidate alone. Website sign-out is switched off for that check so nothing real is
+contacted.
+
+It does **not** prove anything about website sign-out or remote token revocation: no real
+site or account is involved. Those still need §4 and a second device.
+
+## 4. Built-in diagnostics (in Chrome, one click)
 
 Settings → **Check it works** → **Run diagnostics**, or open
 `chrome-extension://<id>/src/ui/diagnostics.html` directly.
@@ -161,7 +192,7 @@ Visible cookie-store count is not cleanup coverage: normal-profile cleanup must 
 sweep an allowed Incognito store. Passing the storage probes proves that Chrome accepted
 origin-scoped requests, not that every storage type was populated and independently verified.
 
-## 4. Extension smoke test (manual)
+## 5. Extension smoke test (manual)
 
 **Use a separate Chrome profile.** On your normal profile this will delete real site data,
 may sign you out, and can run automatic triggers on its own.

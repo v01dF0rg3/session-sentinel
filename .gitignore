@@ -6,3 +6,4 @@ keys/
 *.jwk.json
 dev/*-preview.html
 *.zip
+dev/.cache/

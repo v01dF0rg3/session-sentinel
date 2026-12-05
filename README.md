@@ -327,6 +327,16 @@ node dev/server.mjs 5599
 Then open `http://localhost:5599/dev/step-runner.test.html`. The same server hosts UI
 previews at `dev/popup-preview.html` and `dev/options-preview.html`.
 
+Test the real, installed extension in Chrome for Testing — double-click
+`dev/run-installed-tests.cmd`, or:
+
+```bash
+npm run test:installed
+```
+
+It uses a throwaway profile with made-up sessions and reads back from Chrome what was
+actually deleted. See [TESTING.md](TESTING.md) §3.
+
 ### Project layout
 
 ```text
