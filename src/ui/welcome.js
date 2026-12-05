@@ -10,6 +10,7 @@
  */
 
 import { atLeast } from '../core/risk.js';
+import { progressDetail, runProgress } from './popup-view.js';
 
 /** @type {any} */
 let overview = null;
@@ -151,6 +152,16 @@ byId('emergency-clear').addEventListener('click', async () => {
   button.textContent = 'Clearing…';
   result.textContent = 'Clearing this browser…';
 
+  // A real count from the run journal while it works; a whole browser can take a minute.
+  const progressPoll = setInterval(async () => {
+    try {
+      const progress = runProgress((await send({ type: 'getOverview' }))?.lastReport);
+      if (progress && button.dataset.state === 'working') result.textContent = `Clearing this browser… ${progressDetail(progress, 'page')}`;
+    } catch {
+      // Progress is a courtesy; the result still arrives when the run ends.
+    }
+  }, 1000);
+
   try {
     const report = await send({ type: 'clearAllLocal' });
     if (report?.error) throw new Error(report.error);
@@ -173,6 +184,8 @@ byId('emergency-clear').addEventListener('click', async () => {
     button.disabled = false;
     button.textContent = 'Clear this browser now';
     result.textContent = `Could not clear this browser: ${error instanceof Error ? error.message : String(error)}. Try again from the toolbar popup.`;
+  } finally {
+    clearInterval(progressPoll);
   }
   await load();
 });

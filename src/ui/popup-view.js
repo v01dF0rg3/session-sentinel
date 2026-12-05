@@ -11,8 +11,39 @@ export function accountGroups(sites = [], relevance = {}) {
   return groups;
 }
 
+/**
+ * A real count from the engine's run journal, written after every site — never an estimate.
+ * Null when the run is not in progress or has nothing to count.
+ * @param {any} report
+ * @returns {{ done: number, total: number } | null}
+ */
+export function runProgress(report) {
+  if (report?.status !== 'running') return null;
+  const done = report.sites?.length ?? 0;
+  const total = done + (report.pending?.length ?? 0);
+  return total ? { done, total } : null;
+}
+
+/**
+ * @param {{ done: number, total: number }} progress
+ * @param {'popup' | 'page'} [surface] Where the person is reading it.
+ */
+export function progressDetail(progress, surface = 'popup') {
+  // Clearing a whole browser can take a minute, and a static "working" reads as a hang.
+  // Saying it may close matters as much as the count: the work is in the background worker,
+  // and closing the popup or the setup page does not stop it.
+  return `${progress.done} of ${progress.total} sites done. You can close this ${surface}; cleanup continues.`;
+}
+
 export function compactResult(report, running = false) {
-  if (running) return { title: 'Cleanup in progress', detail: 'Waiting for the browser. You can review Activity.', tone: 'busy' };
+  if (running) {
+    const progress = runProgress(report);
+    return {
+      title: 'Cleanup in progress',
+      detail: progress ? progressDetail(progress) : 'Waiting for the browser. You can review Activity.',
+      tone: 'busy'
+    };
+  }
   if (!report) return { title: 'No activity yet', detail: 'Your next cleanup will appear here.', tone: 'neutral' };
   if (report.status === 'running' || report.pending?.length) return { title: 'Cleanup was interrupted', detail: 'Some work is unfinished. Review Activity.', tone: 'red' };
   const sites = report.sites ?? [];

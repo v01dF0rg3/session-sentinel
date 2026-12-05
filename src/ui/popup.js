@@ -8,7 +8,7 @@ import { compromiseAdviceFor } from '../core/session-pages.js';
 import { atLeast } from '../core/risk.js';
 import { groupByTier } from '../core/relevance.js';
 import { createSignoutPrompt } from './signout-prompt.js';
-import { accountGroups, automationState, compactResult, createPopupTabs } from './popup-view.js';
+import { accountGroups, automationState, compactResult, progressDetail, runProgress, createPopupTabs } from './popup-view.js';
 
 /** @type {any} */
 let overview = null;
@@ -524,6 +524,16 @@ async function act(busyText, message) {
   setStatus(busyText, 'busy');
   revealStatus();
   setBusy(true);
+  // Read the run journal while waiting, so a long run shows a real count instead of a
+  // message that never changes. A failed read just leaves the last count in place.
+  const progressPoll = setInterval(async () => {
+    try {
+      const progress = runProgress((await send({ type: 'getOverview' }))?.lastReport);
+      if (progress && actionInProgress) setStatus(busyText, 'busy', progressDetail(progress));
+    } catch {
+      // Progress is a courtesy; the result still arrives when the run ends.
+    }
+  }, 1000);
   try {
     const report = await send(message);
     if (report?.error) {
@@ -539,6 +549,7 @@ async function act(busyText, message) {
   } catch (error) {
     setStatus(error instanceof Error ? error.message : String(error), 'red');
   } finally {
+    clearInterval(progressPoll);
     try {
       overview = await send({ type: 'getOverview' });
     } catch (error) {

@@ -1,6 +1,6 @@
 {
   "name": "session-sentinel",
-  "version": "0.38.1",
+  "version": "0.38.2",
   "private": false,
   "type": "module",
   "description": "Manifest V3 Chrome extension that attempts site sign-out, clears local session data, and guides account recovery.",

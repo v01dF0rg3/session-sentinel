@@ -290,6 +290,10 @@ try {
   fresh.get('open-emergency').click();
   fresh.get('emergency-clear').click();
   check(!emergency.open && fresh.runs().filter((m) => m.type === 'clearAllLocal').length === 1 && fresh.runs().length === 1, 'Clearing sends exactly one local clear, never an account sign-out, and closes the dialog');
+  // The fixture advances its journal site by site, like the engine. A whole browser can
+  // take a minute, so the count must actually move rather than sit on "Clearing…".
+  await until(() => /^\d+ of \d+ sites done\. You can close this popup; cleanup continues\.$/.test(fresh.get('status-detail').textContent));
+  check(/^[1-9]\d* of 4\d sites done/.test(fresh.get('status-detail').textContent), 'A long clear shows a real, advancing count from the run journal');
   await until(() => fresh.get('status-text').textContent.startsWith('Cleared'));
   check(/^Cleared \d+ sites in this browser$/.test(fresh.get('status-text').textContent) && /Recovery help/.test(fresh.get('status-detail').textContent), 'The finished clear names the recovery steps as the next step');
   fresh.view('activity');

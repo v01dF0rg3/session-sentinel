@@ -168,6 +168,10 @@
     site.needsConfirmation = questionDomains.includes(site.domain);
   }
 
+  // A clear in progress, advanced site by site like the engine's run journal, so the
+  // preview shows the same live count a real long run does.
+  let liveRun = null;
+
   const overview = () => {
     const snapshot = {
     settings,
@@ -189,6 +193,7 @@
     runInProgress: previewQuery.get('run') === 'active' && Date.now() - fixtureStartedAt < 2300
     };
     if (snapshot.runInProgress) snapshot.lastReport = { ...lastReport, status: 'running', pending: ['unfinished.example'] };
+
     if (previewQuery.get('popup') === 'empty') {
       snapshot.sites = [];
       snapshot.currentDomain = null;
@@ -214,6 +219,12 @@
       snapshot.settings = { ...snapshot.settings, onboarded: false };
     }
     if (previewQuery.get('popup') === 'error') return { error: 'Fixture: account storage unavailable.' };
+    // Last, so no fixture variant can hide a run in progress, just as the real worker's
+    // journal is read straight from storage whatever else the overview contains.
+    if (liveRun) {
+      snapshot.runInProgress = true;
+      snapshot.lastReport = structuredClone(liveRun);
+    }
     return snapshot;
   };
 
@@ -278,7 +289,7 @@
     scripting: { executeScript: () => delay([{ result: { ok: true, detail: 'found' } }], 20) },
     notifications: { create: () => delay('n1', 10), clear: () => delay(true, 5) },
     runtime: {
-      getManifest: () => ({ version: '0.38.1', permissions: ['storage','alarms','idle','cookies','browsingData','scripting','tabs','notifications'] }),
+      getManifest: () => ({ version: '0.38.2', permissions: ['storage','alarms','idle','cookies','browsingData','scripting','tabs','notifications'] }),
       async sendMessage(message) {
         if (previewQuery.get('recovery') === 'save-error' && ['markRecoveryStep', 'setRecoveryScope', 'resetRecovery'].includes(message?.type)) {
           return delay({ error: 'Recovery fixture: storage unavailable' }, 20);
@@ -461,16 +472,19 @@
 
           case 'clearAllLocal': {
             const reachable = sites.filter((site) => site.mode !== 'ignored');
-            return delay({
-              trigger: 'emergency',
-              startedAt: Date.now(),
-              finishedAt: Date.now(),
-              skipped: sites.filter((site) => site.mode === 'ignored').map((site) => ({ domain: site.domain, why: 'on your ignore list' })),
-              sites: reachable.map((site) => ({
-                domain: site.domain, tier: site.tier, outcome: 'cleared',
-                detail: 'local data cleared', tabsRefreshed: 0, verified: true
-              }))
-            }, 900);
+            const skipped = sites.filter((site) => site.mode === 'ignored').map((site) => ({ domain: site.domain, why: 'on your ignore list' }));
+            const startedAt = Date.now();
+            liveRun = { trigger: 'emergency', startedAt, status: 'running', sites: [], skipped, pending: reachable.map((site) => site.domain) };
+            // Roughly 60ms a site, so a 48-site fixture takes about three seconds: long enough
+            // for the once-a-second progress read to be seen changing.
+            for (const site of reachable) {
+              await delay(undefined, 60);
+              liveRun.sites.push({ domain: site.domain, tier: site.tier, outcome: 'cleared', detail: 'local data cleared', tabsRefreshed: 0, verified: true });
+              liveRun.pending.shift();
+            }
+            const report = { ...liveRun, status: 'complete', finishedAt: Date.now(), pending: [] };
+            liveRun = null;
+            return report;
           }
 
           case 'runSite':

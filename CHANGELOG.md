@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.38.2 — 4 December 2026
+
+### A real count while a long cleanup runs
+
+**Clear this browser** processes every site with a session cookie — on a real profile, a
+couple of hundred — and the screen said *"Clearing this browser…"* the whole time. A message
+that never changes for a minute reads as a hang, and people close things that look hung.
+
+The engine already writes a journal after every site. The popup and the setup page now read
+it once a second and show *"37 of 211 sites done. You can close this popup; cleanup
+continues."* — a count of what actually finished, never an estimate, a percentage or a
+progress bar. Saying it may close matters as much as the number: the work runs in the
+background worker, and closing the popup or the setup page does not stop it. The setup page
+says *page*, because it is not the popup.
+
+The same count appears when the popup is reopened during any run, in place of a static
+*"Waiting for the browser"*.
+
+The preview stub's clear now advances its journal site by site, like the engine, so this is
+exercised rather than skipped. A stub variant that reset `lastReport` used to hide the live
+run; the run is now applied last.
+
+Validation: 275 Node tests and 85 Chrome popup checks pass.
+
 ## 0.38.1 — 4 December 2026
 
 ### Say which site needs attention, and stop repeating yourself

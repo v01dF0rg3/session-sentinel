@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accountGroups, automationState, compactResult } from '../src/ui/popup-view.js';
+import { accountGroups, automationState, compactResult, progressDetail, runProgress } from '../src/ui/popup-view.js';
 
 test('missing account evidence never promotes cookie sites to Confirmed', () => {
   const sites = [{ domain: 'visitor.example' }];
@@ -99,4 +99,28 @@ test('an emergency clear with a failure still reports the failure first', () => 
   });
   assert.equal(result.tone, 'red');
   assert.match(result.title, /needs attention/);
+});
+
+test('a long run shows a real count from the journal, not an estimate', () => {
+  // Clearing a whole browser can take a minute; a message that never changes reads as a hang.
+  const report = { status: 'running', sites: [{}, {}, {}], pending: ['a.example', 'b.example'] };
+  assert.deepEqual(runProgress(report), { done: 3, total: 5 });
+
+  const result = compactResult(report, true);
+  assert.equal(result.detail, '3 of 5 sites done. You can close this popup; cleanup continues.');
+  assert.doesNotMatch(JSON.stringify(result), /%|signed out|safe|complete/i, 'a count, never a percentage or a reassurance');
+});
+
+test('nothing to count means no count', () => {
+  assert.equal(runProgress({ status: 'complete', sites: [{}], pending: [] }), null, 'a finished run is not progress');
+  assert.equal(runProgress({ status: 'running', sites: [], pending: [] }), null, 'an empty run has nothing to show');
+  assert.equal(runProgress(null), null);
+  assert.match(compactResult({ status: 'running', sites: [] }, true).detail, /Waiting for the browser/);
+});
+
+test('the progress line names the surface the person is actually on', () => {
+  // The setup page is a tab, not the popup; telling someone to close "this popup" there
+  // describes a window they cannot see.
+  assert.match(progressDetail({ done: 1, total: 2 }), /close this popup/);
+  assert.match(progressDetail({ done: 1, total: 2 }, 'page'), /close this page/);
 });
