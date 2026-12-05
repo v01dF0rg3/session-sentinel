@@ -15,16 +15,30 @@
         </svg>
       <div>
         <h1 style="font-size:22px">Session Sentinel is installed</h1>
-        <p class="muted">Nothing has been cleared yet, and nothing will be until you finish this page.</p>
+        <p class="muted" id="welcome-state">Nothing has been cleared yet, and nothing happens automatically until you finish this page.</p>
       </div>
     </header>
+
+    <section class="card emergency-card" aria-labelledby="emergency-heading">
+      <h2 id="emergency-heading">Installing this because you think you've been compromised?</h2>
+      <p class="muted">You do not need to finish setup first. Start here:</p>
+      <ol class="emergency-steps">
+        <li><strong>Clear this browser.</strong> <span id="emergency-scope">Deletes cookies and site data for every site with a session here, so this browser is signed out of them.</span> You will need to sign back in.</li>
+        <li><strong>Secure your accounts</strong> — from another phone or computer if credential-theft software may still be on this one.</li>
+      </ol>
+      <div class="welcome-actions">
+        <button id="emergency-clear" class="primary" type="button">Clear this browser now</button>
+        <button id="emergency-recovery" class="ghost" type="button">Open recovery steps</button>
+      </div>
+      <p class="muted" id="emergency-result" role="status" aria-live="polite">Clearing cannot stop a copy someone already took. Only each site can end that, which is what the recovery steps are for.</p>
+    </section>
 
     <section class="card">
       <h2 style="margin-bottom:10px">What it will do</h2>
       <ul class="plain">
         <li><strong>When you close the browser</strong>, local session data for high-risk sites is cleared on a best-effort basis. If the prior run did not finish, cleanup is retried after the next launch and matching restored tabs are reloaded.</li>
         <li><strong>After 30 minutes idle, or when your screen locks</strong>, the same local cleanup is triggered.</li>
-        <li>The extension attempts the site's own logout before clearing local data. A clicked control is reported as <em>sign-out attempted</em>, not proof that a copied token died. <em>Verified revoke recipe</em> is reserved for separately tested behavior.</li>
+        <li>For your confirmed accounts, it also tries each site's own sign-out first. Results say <em>sign-out attempted</em>, because reaching a sign-out button does not prove a copy taken earlier stopped working.</li>
       </ul>
       <p class="muted" style="margin-top:10px">
         Lower-risk sites are left alone by default. You can change any of this in settings.
@@ -59,8 +73,8 @@
         Sentinel attempts the site's sign-out first, then deletes local data. Unless a
         revoke-everywhere result was separately verified, review the site's active-session
         list yourself during an account compromise. If you
-        ever think an account has been taken, the <em>Been hacked?</em> link walks you
-        through the safer order and starts with a clean-device warning.
+        ever think an account has been taken, <em>Think you've been compromised?</em> on the
+        popup's Home walks you through the safer order and starts with a clean-device warning.
       </p>
     </section>
 

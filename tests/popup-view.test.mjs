@@ -76,3 +76,27 @@ test('setup, pause, no configured triggers, and active automation have distinct 
     assert.equal(automationState({ onboarded: true, enabled: true, [trigger]: { enabled: true } }).state, 'on');
   }
 });
+
+test('a finished emergency clear names the next step instead of a general caveat', () => {
+  // Clearing this browser is step one of two, and finishing step one is when people stop.
+  const result = compactResult({
+    trigger: 'emergency',
+    sites: [
+      { domain: 'riotgames.com', outcome: 'cleared' },
+      { domain: 'discord.com', outcome: 'cleared' }
+    ]
+  });
+  assert.equal(result.title, 'Cleared 2 sites in this browser');
+  assert.match(result.detail, /Recovery help/);
+  assert.match(result.detail, /another device/);
+  assert.doesNotMatch(`${result.title} ${result.detail}`, /signed out|revoked|safe/i, 'claims only local cleanup');
+});
+
+test('an emergency clear with a failure still reports the failure first', () => {
+  const result = compactResult({
+    trigger: 'emergency',
+    sites: [{ domain: 'a.example', outcome: 'cleared' }, { domain: 'b.example', outcome: 'failed' }]
+  });
+  assert.equal(result.tone, 'red');
+  assert.match(result.title, /needs attention/);
+});

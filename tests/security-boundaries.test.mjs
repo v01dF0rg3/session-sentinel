@@ -79,4 +79,8 @@ test('Incognito account actions cannot silently operate the normal profile', () 
   assert.equal(isUnsupportedPrivateAction({ type: 'clearSite' }, { tab: { incognito: true } }), true);
   assert.equal(isUnsupportedPrivateAction({ type: 'getOverview', incognitoContext: true }, {}), false);
   assert.equal(isUnsupportedPrivateAction({ type: 'runNow', incognitoContext: false }, {}), false);
+  // The emergency clear deletes data across every site with a session cookie, so it gets
+  // the same Incognito refusal as every other account action, from either signal.
+  assert.equal(isUnsupportedPrivateAction({ type: 'clearAllLocal', incognitoContext: true }, {}), true);
+  assert.equal(isUnsupportedPrivateAction({ type: 'clearAllLocal' }, { tab: { incognito: true } }), true);
 });

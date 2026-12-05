@@ -204,6 +204,15 @@ reads as the browser breaking rather than a feature working. The setup page list
 that will actually be affected — from the real cookie jar, not described in the abstract —
 and offers "manual only" for people who want the button without the automation.
 
+The gate holds schedules back, never clicks. That distinction matters most for the
+`emergency` trigger — **Clear this browser now**, offered at the top of the setup page and on
+the popup's Home. Plenty of people install a tool like this because something has already
+happened, and on a fresh install nothing is confirmed yet, so the account button is
+necessarily disabled. The emergency action is local cleanup of every site with
+session-looking cookies, Keep sites excepted. It never attempts website sign-out, never
+promotes a candidate, and is reported as local cleanup, which keeps the confirmed-only rule
+for the account button intact.
+
 ## Failure reporting
 
 Three places where an earlier version could report success it had not earned:
@@ -311,8 +320,8 @@ protects nothing at all.
 
 "Protect everything" is one toggle away. It is offered, not assumed.
 
-Ignored sites are skipped by every automatic trigger *and* by confirmed-account bulk sign-out.
-Only an explicit per-site action reaches them.
+Ignored sites are skipped by every automatic trigger, by confirmed-account bulk sign-out,
+*and* by the emergency clear. Only an explicit per-site action reaches them.
 
 ## Module boundaries
 

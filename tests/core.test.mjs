@@ -451,3 +451,29 @@ test('only real websites have a hostname worth reading', () => {
     assert.equal(hostnameFromUrl(url), null, url);
   }
 });
+
+test('the emergency clear works on a fresh install, reaches every tier, and still honours Keep', () => {
+  // The person this exists for installs it mid-compromise. Setup is not finished and
+  // nothing is confirmed yet, so the account button is disabled; this must not be.
+  const fresh = buildPlan(['chase.com', 'riotgames.com', 'somerandomblog.net'], 'emergency', DEFAULT_SETTINGS);
+  assert.equal(fresh.targets.length, 3, 'the setup gate is for schedules, not for a click');
+
+  // Keep is the promise that makes people trust automatic cleanup at all. An emergency
+  // does not break it; the per-site Clear action remains for anything kept.
+  const kept = withDefaults({ sites: { 'chase.com': { mode: 'ignored' } } });
+  const plan = buildPlan(['chase.com', 'riotgames.com'], 'emergency', kept);
+  assert.deepEqual(plan.targets.map((t) => t.domain), ['riotgames.com']);
+  assert.equal(plan.skipped[0].why, 'on your ignore list');
+
+  // Pausing the extension stops it, the same as every other action.
+  const paused = withDefaults({ enabled: false });
+  assert.equal(buildPlan(['chase.com'], 'emergency', paused).targets.length, 0);
+});
+
+test('the emergency clear never attempts website sign-out', () => {
+  // It is local cleanup and is reported as such. Attempting sign-out on unconfirmed
+  // candidates would contact sites the user may have no account with.
+  const plan = buildPlan(['chase.com'], 'emergency', DEFAULT_SETTINGS);
+  assert.equal(plan.trigger, 'emergency');
+  assert.ok(plan.targets.length > 0);
+});

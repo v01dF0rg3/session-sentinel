@@ -77,21 +77,28 @@ password. Password-change behavior varies, so verify the session list afterward.
 
 ## If you believe you are being hacked now
 
-1. **Move to a known-clean device if possible**, such as another computer or phone you
+1. **Clear this browser.** Open Session Sentinel and choose **Think you've been
+   compromised?** on Home, then **Clear this browser now**. It deletes cookies and site data
+   for every site with a session in this browser — confirmed accounts or not, except sites
+   you marked Keep — so this browser is signed out of them. It works straight after
+   installing, before you finish setup. It cannot stop a copy someone already took.
+2. **Move to a known-clean device if possible**, such as another computer or phone you
    trust. An extension running on an infected computer cannot make that computer safe.
-2. **Secure your main email and sign-in accounts first**, such as Google, Microsoft, or
+3. **Secure your main email and sign-in accounts first**, such as Google, Microsoft, or
    Apple. Attackers can use them to reset the passwords for many other accounts.
-3. Open Session Sentinel and select **Recovery help** to work through the guided account
+4. Open Session Sentinel and select **Recovery help** to work through the guided account
    list.
-4. Use each site's security page to revoke unknown sessions or sign out other devices.
-5. Change exposed passwords and do not reuse the same password across sites.
-6. Turn on two-step verification (multi-factor authentication) or passkeys, and replace
+5. Use each site's security page to revoke unknown sessions or sign out other devices.
+6. Change exposed passwords and do not reuse the same password across sites.
+7. Turn on two-step verification (multi-factor authentication) or passkeys, and replace
    recovery codes that may have been exposed.
-7. Remove the malware—or reinstall Windows—before trusting the affected computer again.
+8. Remove the malware—or reinstall Windows—before trusting the affected computer again.
 
-**Sign out of all confirmed accounts** is an optional containment action. If malware may
-still be running, do the recovery steps from a trusted device first; the button does not make
-an infected computer safe and does not prove that stolen tokens were revoked.
+**Clear this browser** and **Sign out of all confirmed accounts** are different tools. The
+first is local cleanup of everything with a session cookie and works on day one. The second
+also tries each site's own sign-out, but only for accounts with confirmed login evidence —
+on a fresh install that list is usually empty. Neither makes an infected computer safe or
+proves that a copied token stopped working.
 
 ### Take the checklist to a trusted device
 

@@ -204,6 +204,15 @@
       snapshot.sites = [...sites, ...candidates, ...other];
       snapshot.relevance = { ...snapshot.relevance, questions: [...questionDomains, ...candidates.map((site) => site.domain)] };
     }
+    // A fresh install: every existing login predates first sight, so nothing is confirmed
+    // and everything with session cookies is a candidate. The most common real first-run
+    // state, and the one where the account button is necessarily disabled.
+    if (previewQuery.get('popup') === 'fresh') {
+      snapshot.sites = sites.map((site) => ({ ...site, needsConfirmation: true }));
+      snapshot.relevance = { confirmed: [], questions: sites.map((site) => site.domain) };
+      snapshot.lastReport = null;
+      snapshot.settings = { ...snapshot.settings, onboarded: false };
+    }
     if (previewQuery.get('popup') === 'error') return { error: 'Fixture: account storage unavailable.' };
     return snapshot;
   };
@@ -269,7 +278,7 @@
     scripting: { executeScript: () => delay([{ result: { ok: true, detail: 'found' } }], 20) },
     notifications: { create: () => delay('n1', 10), clear: () => delay(true, 5) },
     runtime: {
-      getManifest: () => ({ version: '0.37.1', permissions: ['storage','alarms','idle','cookies','browsingData','scripting','tabs','notifications'] }),
+      getManifest: () => ({ version: '0.38.0', permissions: ['storage','alarms','idle','cookies','browsingData','scripting','tabs','notifications'] }),
       async sendMessage(message) {
         if (previewQuery.get('recovery') === 'save-error' && ['markRecoveryStep', 'setRecoveryScope', 'resetRecovery'].includes(message?.type)) {
           return delay({ error: 'Recovery fixture: storage unavailable' }, 20);
@@ -442,6 +451,22 @@
 
           case 'runNow':
             return delay(lastReport, 900);
+
+          // Local cleanup of every non-kept site in the fixture, reported the way the real
+          // engine reports a local wipe: cleared locally, never signed out or revoked.
+          case 'clearAllLocal': {
+            const reachable = sites.filter((site) => site.mode !== 'ignored');
+            return delay({
+              trigger: 'emergency',
+              startedAt: Date.now(),
+              finishedAt: Date.now(),
+              skipped: sites.filter((site) => site.mode === 'ignored').map((site) => ({ domain: site.domain, why: 'on your ignore list' })),
+              sites: reachable.map((site) => ({
+                domain: site.domain, tier: site.tier, outcome: 'cleared',
+                detail: 'local data cleared', tabsRefreshed: 0, verified: true
+              }))
+            }, 900);
+          }
 
           case 'runSite':
           case 'clearSite':

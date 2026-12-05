@@ -40,6 +40,7 @@ async function load() {
 function render() {
   const list = byId('affected');
   const settings = overview.settings;
+  renderEmergencyScope();
 
   // Only the sites the default triggers would actually touch. Listing everything with a
   // cookie would bury the ones that matter and overstate what the extension does.
@@ -115,5 +116,69 @@ async function finish(automatic) {
 
 byId('finish').addEventListener('click', () => finish(true));
 byId('manual-only').addEventListener('click', () => finish(false));
+
+/**
+ * The compromise path, at the top of the first page anyone sees.
+ *
+ * Plenty of people install a tool like this because something has already happened. For
+ * them, a page about schedules and thresholds is in the way. This clears every site with
+ * session-looking cookies (Keep sites excepted) without finishing setup, and claims only
+ * that this browser's copies were deleted.
+ */
+function renderEmergencyScope() {
+  const sites = Array.isArray(overview?.sites) ? overview.sites : [];
+  const reachable = sites.filter((site) => site?.mode !== 'ignored').length;
+  const kept = sites.length - reachable;
+  const keptNote = kept ? ` ${kept} ${kept === 1 ? 'site' : 'sites'} you chose to keep below will be skipped.` : '';
+  const button = /** @type {HTMLButtonElement} */ (byId('emergency-clear'));
+
+  if (reachable === 0) {
+    byId('emergency-scope').textContent = `No site in this browser has session cookies to clear right now.${keptNote}`;
+    button.disabled = true;
+    return;
+  }
+  byId('emergency-scope').textContent =
+    `Deletes cookies and site data for ${reachable} ${reachable === 1 ? 'site' : 'sites'} with a session here, ` +
+    `so this browser is signed out of them.${keptNote}`;
+  if (button.dataset.state !== 'done' && button.dataset.state !== 'working') button.disabled = false;
+}
+
+byId('emergency-clear').addEventListener('click', async () => {
+  const button = /** @type {HTMLButtonElement} */ (byId('emergency-clear'));
+  const result = byId('emergency-result');
+  button.disabled = true;
+  button.dataset.state = 'working';
+  button.textContent = 'Clearing…';
+  result.textContent = 'Clearing this browser…';
+
+  try {
+    const report = await send({ type: 'clearAllLocal' });
+    if (report?.error) throw new Error(report.error);
+
+    const cleared = (report?.sites ?? []).filter((site) => site.outcome === 'cleared').length;
+    const failed = (report?.sites ?? []).length - cleared;
+    button.dataset.state = 'done';
+    button.textContent = 'Browser cleared';
+    // The header promised nothing had been cleared. Leaving it would contradict the result
+    // directly beneath it.
+    byId('welcome-state').textContent = cleared
+      ? 'This browser was cleared. Nothing else happens automatically until you finish this page.'
+      : 'Nothing was cleared. Nothing happens automatically until you finish this page.';
+    // Step one done is exactly when people stop, so the result is mostly about step two.
+    result.textContent = failed
+      ? `Cleared ${cleared} ${cleared === 1 ? 'site' : 'sites'}; ${failed} could not be fully cleared — the popup's Activity tab lists them. Next: open the recovery steps.`
+      : `Cleared ${cleared} ${cleared === 1 ? 'site' : 'sites'} in this browser. Next: open the recovery steps, from another device if this one may be compromised.`;
+  } catch (error) {
+    button.dataset.state = '';
+    button.disabled = false;
+    button.textContent = 'Clear this browser now';
+    result.textContent = `Could not clear this browser: ${error instanceof Error ? error.message : String(error)}. Try again from the toolbar popup.`;
+  }
+  await load();
+});
+
+byId('emergency-recovery').addEventListener('click', () => {
+  window.open(chrome.runtime.getURL('src/ui/recovery.html'), '_blank');
+});
 
 load();

@@ -1,5 +1,68 @@
 # Changelog
 
+## 0.38.0 — 4 December 2026
+
+### One clear path for someone who thinks they've just been compromised
+
+Session Sentinel exists for a bad day, and on that day the first screen got in the way.
+
+**The main button was disabled for exactly the person it was built for.** Someone who
+installs this mid-compromise has no confirmed accounts yet: every existing login predates
+the extension, so it waits under Candidates until the site itself shows login evidence. Home
+read *"No confirmed accounts yet. Explore Accounts to start,"* the big button was greyed out,
+and the way forward was pressing **Login** on candidates one at a time. The setup page was
+about schedules and thresholds, with its only buttons below every site row — on a real
+profile, hundreds of them.
+
+- **Think you've been compromised?** now sits on Home directly under the main button,
+  visible without scrolling at the real 360 × 484 popup size, with an amber edge that marks
+  it as the one for a bad day without shouting over the rest. It carries Home's existing
+  security limit — *"Other sessions or stolen tokens may still work"* — which was already
+  the compromise signpost, just a passive one.
+- To fit without Home ever scrolling, the hero heading now sits on one line and the doorway
+  artwork is smaller. The eyebrow, heading and artwork all remain.
+- It opens two numbered steps: **Clear this browser now**, then **Open recovery steps** —
+  from another device if credential-theft software may still be on this one.
+- **Clear this browser** deletes cookies and site data for every site with a session cookie,
+  confirmed or not, and skips sites marked Keep. It works straight after install, before
+  setup is finished: the setup gate holds back schedules, never clicks.
+- The setup page opens with the same two steps, above everything else, with a live count
+  that follows the Keep choices below it.
+- When it finishes, the result names step two instead of repeating a general caveat:
+  *"Cleared 48 sites in this browser. Next: open Recovery help…"* The setup page's header
+  stops claiming nothing has been cleared.
+
+**What it does not change.** The account button still acts on confirmed accounts only, and
+candidates are not promoted. Clearing this browser is a different action with a distinct
+`emergency` trigger: local cleanup only, no website contacted, reported as local cleanup,
+never as signed out or revoked. It cannot stop a copy someone already took, and every screen
+that offers it says so.
+
+### Open tabs reload after an explicit local clear
+
+The per-site **Clear local data only** action and the new emergency clear did not reload
+open tabs, so a page left open kept its session in memory and went on looking signed in.
+That is the lesson that made reloading the default for the account run. Both now follow the
+same **Your open tabs** setting. Evidence is read after the reload, as in the account run, so
+a site that signs itself straight back in shows as needing attention rather than cleared.
+Scheduled wipes are unchanged.
+
+### Also
+
+- Home's zero-confirmed line says where existing logins are, in the same one-line shape as
+  the confirmed case: *"0 confirmed accounts · 48 candidates."* A longer first draft wrapped
+  and made a fresh install's Home scroll — caught only by the new fixture below.
+- The setup page referred to a **Been hacked?** link that was renamed in 0.37.0. Its jargon
+  about *verified revoke recipes* is now one plain sentence.
+- New `?popup=fresh` preview fixture for the most common real first-run state, which had
+  none, and eight browser checks on it: no scrolling, the compromise path and security limit
+  visible while the account button is disabled, a modal that starts nothing until chosen,
+  exactly one local clear and never an account sign-out, and a result that names step two.
+
+Validation: 272 Node tests (up from 265), 82 Chrome popup checks (up from 74) and 25
+page-action checks pass. Fictional fixtures only — the compromise path still needs the
+installed-browser checks added to `TESTING.md` §A2.
+
 ## 0.37.1 — 30 September 2026
 
 ### Game accounts are no longer rated low-risk

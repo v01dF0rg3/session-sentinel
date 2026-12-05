@@ -40,7 +40,7 @@ async function fixture(query = '') {
   api.tabs.create = async ({ url }) => { pages.push(url); return { id: 1234 }; };
   const button = (domain) => [...doc.querySelectorAll('[data-signout-domain]')]
     .find((el) => el.dataset.signoutDomain === domain);
-  const runs = () => messages.filter((message) => ['runSite', 'runNow', 'clearSite'].includes(message.type));
+  const runs = () => messages.filter((message) => ['runSite', 'runNow', 'clearSite', 'clearAllLocal'].includes(message.type));
   const scroller = get('panel-accounts');
   const visible = (element) => {
     const box = element.getBoundingClientRect();
@@ -270,6 +270,28 @@ try {
   homeDialog.get('logout-current').click();
   check(['signout-warning', 'signout-recovery', 'signout-sessions', 'signout-confirm', 'signout-cancel'].every((id) => homeDialog.visible(homeDialog.get(id))), 'The full confirmation remains usable from the smaller 484px Home viewport');
   homeDialog.get('signout-cancel').click();
+
+  // A fresh install, mid-compromise: nothing is confirmed yet, so the account button is
+  // necessarily disabled. The compromise path must still be on screen, with no scrolling,
+  // and must claim only local cleanup. The default fixture has confirmed accounts and a
+  // one-line scope, so it could never catch copy that wraps in this state.
+  const fresh = await fixture('?popup=fresh');
+  frame.style.height = '484px';
+  const freshHome = fresh.get('panel-home');
+  check(freshHome.scrollHeight <= freshHome.clientHeight + 1, `A fresh install's Home needs no scrolling either (${freshHome.scrollHeight}/${freshHome.clientHeight}px)`);
+  check(fresh.get('logout-all').disabled && fresh.visible(fresh.get('open-emergency')) && fresh.visible(fresh.doc.querySelector('.home-limit')), 'With nothing confirmed, the compromise path and the security limit are still visible on Home');
+  fresh.get('open-emergency').click();
+  const emergency = fresh.get('emergency-dialog');
+  check(emergency.open && fresh.doc.activeElement === fresh.get('emergency-title') && fresh.runs().length === 0, 'The compromise path opens as a modal, focuses its heading, and starts nothing');
+  check(['emergency-clear', 'emergency-recovery', 'emergency-cancel', 'emergency-limit'].every((id) => fresh.visible(fresh.get(id))), 'Both steps, Cancel and the copy limit fit in the 484px popup');
+  check(!/revok|signed out|safe/i.test(emergency.textContent.replace(/signs this browser out|signed out of them/gi, '')), 'The compromise dialog claims local cleanup only');
+  fresh.get('emergency-cancel').click();
+  check(!emergency.open && fresh.runs().length === 0, 'Cancel closes the dialog without clearing anything');
+  fresh.get('open-emergency').click();
+  fresh.get('emergency-clear').click();
+  check(!emergency.open && fresh.runs().filter((m) => m.type === 'clearAllLocal').length === 1 && fresh.runs().length === 1, 'Clearing sends exactly one local clear, never an account sign-out, and closes the dialog');
+  await until(() => fresh.get('status-text').textContent.startsWith('Cleared'));
+  check(/^Cleared \d+ sites in this browser$/.test(fresh.get('status-text').textContent) && /Recovery help/.test(fresh.get('status-detail').textContent), 'The finished clear names the recovery steps as the next step');
   frame.style.height = '560px';
   await fixture('?automation=ready');
 } catch (error) {

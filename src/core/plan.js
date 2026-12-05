@@ -11,7 +11,13 @@ import { domainToOrigin, isCleanupDomain } from './domain.js';
 /** @typedef {import('./policy.js').Settings} Settings */
 /** @typedef {import('./policy.js').WipeDepth} WipeDepth */
 
-/** @typedef {'manual' | 'manualSite' | 'browserClose' | 'idle' | 'lock'} Trigger */
+/**
+ * `emergency` is the manual "clear this browser" action: local cleanup of every site with
+ * session-looking cookies, for someone who thinks they have been compromised. It exists
+ * separately from `manual` because `manual` is the confirmed-accounts sign-out, and the two
+ * must not be confused in a report — one claims to act on accounts, the other on cookies.
+ * @typedef {'manual' | 'manualSite' | 'emergency' | 'browserClose' | 'idle' | 'lock'} Trigger
+ */
 
 /**
  * @typedef {object} PlannedTarget
@@ -63,6 +69,7 @@ function triggerFloor(trigger, settings) {
     // An explicit click means the user asked for everything.
     case 'manual':
     case 'manualSite':
+    case 'emergency':
       return 'low';
     case 'browserClose':
       return settings.onBrowserClose.enabled ? settings.onBrowserClose.minTier : null;
@@ -88,7 +95,10 @@ export function buildPlan(domains, trigger, settings) {
   const skipped = [];
 
   const floor = triggerFloor(trigger, settings);
-  const automatic = trigger !== 'manual' && trigger !== 'manualSite';
+  // A click is consent in a way a schedule is not, so explicit actions are never held back
+  // by the setup gate. That matters most for `emergency`: the person installing this in the
+  // middle of a compromise must not find the one action they came for locked behind setup.
+  const automatic = trigger !== 'manual' && trigger !== 'manualSite' && trigger !== 'emergency';
 
   if (!settings.enabled) {
     return { trigger, targets: [], skipped: domains.map((d) => ({ domain: d, why: 'extension paused' })) };

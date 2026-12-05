@@ -243,6 +243,13 @@ async function handleMessage(message) {
     case 'clearSite':
       return runLocalWipe('manualSite', [message.domain]);
 
+    // "I think I've been compromised": local cleanup of every site with session-looking
+    // cookies, Keep sites excepted. Deliberately not the account button — it claims nothing
+    // about accounts, only that this browser's copies of their sessions were deleted, which
+    // is why it may reach unconfirmed candidates the account button never touches.
+    case 'clearAllLocal':
+      return runLocalWipe('emergency', null);
+
     case 'getSettings':
       return getSettings();
 

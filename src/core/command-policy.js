@@ -1,5 +1,5 @@
 const UI_PAGES = new Set(['popup.html', 'options.html', 'welcome.html', 'recovery.html', 'diagnostics.html']);
-const ACCOUNT_ACTIONS = new Set(['runNow', 'runSite', 'clearSite', 'openLogin']);
+const ACCOUNT_ACTIONS = new Set(['runNow', 'runSite', 'clearSite', 'clearAllLocal', 'openLogin']);
 
 /** Same extension ID is not sufficient: content scripts also carry that ID. */
 export function isTrustedUiSender(sender, extensionId) {

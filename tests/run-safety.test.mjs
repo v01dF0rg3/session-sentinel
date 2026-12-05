@@ -152,3 +152,42 @@ test('a hung GitHub page action still releases the work tab and reaches local cl
   assert.equal(report.sites[0].verified, true);
   assert.equal(await engine.isRunInProgress(), false);
 });
+
+test('the emergency clear reloads open tabs so the page stops looking signed in', async () => {
+  // A page already open keeps its session in memory. Without a reload it goes on looking
+  // signed in after the wipe, which reads as "it did not work".
+  let reloaded = 0;
+  fakeChrome();
+  globalThis.chrome.tabs.reload = async () => { reloaded += 1; };
+  const engine = await load();
+  const report = await engine.runLocalWipe('emergency', ['example.com']);
+  assert.equal(report.trigger, 'emergency');
+  assert.equal(reloaded, 1);
+  assert.equal(report.sites[0].tabsRefreshed, 1);
+  assert.equal(report.sites[0].outcome, 'cleared');
+  assert.equal(report.sites[0].serverAction, 'notAttempted', 'local cleanup only, no website contacted');
+});
+
+test('a session re-created by that reload is reported, not hidden', async () => {
+  // Fail closed, like the account run: evidence is read after the reload, so a site that
+  // signs itself straight back in shows as needing attention.
+  fakeChrome({ reissue: true });
+  const engine = await load();
+  const report = await engine.runLocalWipe('emergency', ['example.com']);
+  assert.equal(report.sites[0].outcome, 'failed');
+  assert.match(summarize(report), /needs attention/);
+});
+
+test('scheduled wipes still leave tabs alone', async () => {
+  // Browser close has no tabs to reload and startup refreshes restored ones itself.
+  let reloaded = 0;
+  const state = fakeChrome();
+  // Above the lock trigger's threshold, so the site is really wiped. Otherwise the run
+  // would skip it and this would pass without ever reaching the reload decision.
+  state.local.settings.sites['example.com'] = { tier: 'critical', mode: 'default' };
+  globalThis.chrome.tabs.reload = async () => { reloaded += 1; };
+  const engine = await load();
+  const report = await engine.runLocalWipe('lock', ['example.com']);
+  assert.equal(report.sites.length, 1, 'the site was actually processed');
+  assert.equal(reloaded, 0);
+});

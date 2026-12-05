@@ -181,7 +181,13 @@ function render() {
   el.navAccountCount.textContent = String(confirmedSites.length);
   el.homeScope.textContent = runnable.length
     ? `${runnable.length} confirmed account${runnable.length === 1 ? '' : 's'}${kept ? ` · ${kept} kept` : ' · this profile'}`
-    : kept ? 'Your confirmed accounts are marked Keep.' : 'No confirmed accounts yet. Explore Accounts to start.';
+    : kept ? 'Your confirmed accounts are marked Keep.'
+      // Usually a fresh install: logins that predate the extension wait under Candidates
+      // until the site shows login evidence. Same one-line shape as the confirmed case, so
+      // Home still fits without scrolling; the Accounts tab carries the same word.
+      : groups.candidates.length
+        ? `0 confirmed accounts · ${groups.candidates.length} candidate${groups.candidates.length === 1 ? '' : 's'}`
+        : 'No confirmed accounts yet.';
   for (const [category, list] of Object.entries(groups)) document.getElementById(`count-${category}`).textContent = String(list.length);
 
   if (!runnable.length) {
@@ -732,3 +738,61 @@ el.openOptions.addEventListener('click', () => chrome.runtime.openOptionsPage())
 
 window.addEventListener('pagehide', () => clearTimeout(runningPoll));
 load();
+
+/**
+ * "Think you've been compromised?" — the path for the person this extension exists for.
+ *
+ * The account button acts on confirmed accounts only, and on a fresh install nothing is
+ * confirmed yet: every existing login predates the extension, so it is a candidate until
+ * the site itself shows login evidence. Someone installing this mid-compromise therefore
+ * found the main button disabled and a list to work through one Login at a time.
+ *
+ * This does not loosen that rule. It offers a different, honestly labelled action — local
+ * cleanup of every site with session-looking cookies, the same scope the browser-close
+ * wipe already uses — and claims nothing about accounts. Candidates stay candidates.
+ */
+const emergencyDialog = /** @type {HTMLDialogElement} */ (document.getElementById('emergency-dialog'));
+const emergencyClear = /** @type {HTMLButtonElement} */ (document.getElementById('emergency-clear'));
+const emergencyScope = /** @type {HTMLElement} */ (document.getElementById('emergency-scope'));
+
+/** Sites the emergency action would reach: every session-cookie site not marked Keep. */
+function emergencyTargets() {
+  const sites = Array.isArray(overview?.sites) ? overview.sites : [];
+  const reachable = sites.filter((site) => site?.mode !== 'ignored');
+  return { reachable: reachable.length, kept: sites.length - reachable.length };
+}
+
+function openEmergency() {
+  const paused = overview?.settings?.enabled === false;
+  const busy = actionInProgress || overview?.runInProgress === true;
+  const { reachable, kept } = emergencyTargets();
+  const keptNote = kept ? ` ${kept} ${kept === 1 ? 'site' : 'sites'} marked Keep will be skipped.` : '';
+
+  if (paused) {
+    emergencyScope.textContent = 'Session Sentinel is paused. Turn it back on from Settings to clear this browser.';
+  } else if (reachable === 0) {
+    emergencyScope.textContent = `No site in this browser has session cookies to clear.${keptNote}`;
+  } else {
+    emergencyScope.textContent =
+      `Deletes cookies and site data for ${reachable} ${reachable === 1 ? 'site' : 'sites'} with a session in this browser, ` +
+      `whether or not they are confirmed accounts.${keptNote} You will need to sign back in to them.`;
+  }
+  emergencyClear.disabled = paused || busy || reachable === 0;
+  emergencyDialog.showModal();
+  document.getElementById('emergency-title')?.focus();
+}
+
+document.getElementById('open-emergency')?.addEventListener('click', openEmergency);
+document.getElementById('emergency-cancel')?.addEventListener('click', () => emergencyDialog.close());
+
+document.getElementById('emergency-recovery')?.addEventListener('click', () => {
+  emergencyDialog.close();
+  window.open(chrome.runtime.getURL('src/ui/recovery.html'), '_blank');
+});
+
+emergencyClear.addEventListener('click', () => {
+  // Close first, so the result lands on Home where the user can see it, and so a second
+  // click cannot queue another run while this one is starting.
+  emergencyDialog.close();
+  void act('Clearing this browser...', { type: 'clearAllLocal' });
+});

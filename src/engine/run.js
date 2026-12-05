@@ -274,9 +274,25 @@ async function performLocalWipe(trigger, domains) {
   /** @type {SiteResult[]} */
   const sites = [];
   await saveProgress(trigger, startedAt, sites, plan.skipped, plan.targets.map((t) => t.domain));
+  // A click is someone watching the result. A page already open keeps its session in
+  // memory and goes on looking signed in until it reloads, which reads as "it did not work"
+  // — the YouTube lesson that made reload the default for the account run. Scheduled wipes
+  // keep their old behaviour: browser close has no tabs, and startup has its own refresh.
+  const interactive = trigger === 'emergency' || trigger === 'manualSite';
   for (const target of plan.targets) {
+    // Finding tabs is read-only; only the configured reload touches them, and reloadTabs
+    // never closes one.
+    const affected = interactive ? await findTabsForDomain(target.domain) : [];
     await mark('localWipe', `clearing ${target.dataTypes.join(', ')} for this site`, target.domain);
     const wipe = await wipeSite(target.domain, target.dataTypes);
+    let tabsRefreshed = 0;
+    if (affected.length && settings.tabHandling === 'reload') {
+      await mark('reloadTabs', 'reloading your open tabs on this site', target.domain);
+      tabsRefreshed = await reloadTabs(affected);
+    }
+    // Read the jar back AFTER reloading, the same order as the account run. If a reloaded
+    // page re-creates a session - a sign-in site signing it straight back in - the user is
+    // not signed out, and the result must say so rather than describe the moment before.
     const check = await cookieClearance(target.domain);
     const localCleanup = cleanupEvidence(wipe, check);
     const partial = wipe.failed.length ? ` (${wipe.failed.join(', ')} could not be cleared)` : '';
@@ -285,7 +301,7 @@ async function performLocalWipe(trigger, domains) {
       tier: target.tier,
       outcome: localCleanup.status === 'complete' ? 'cleared' : 'failed',
       detail: localCleanup.status === 'complete' ? `local cleanup completed for known origins (${target.depth})${partial}` : localEvidenceText(localCleanup),
-      tabsRefreshed: 0,
+      tabsRefreshed,
       verified: check.status === 'cleared',
       localCleanup,
       serverAction: 'notAttempted',

@@ -21,6 +21,15 @@ export function compactResult(report, running = false) {
   if (!sites.length) return { title: 'No sites processed', detail: 'Review Activity for the scope and any skipped sites.', tone: 'neutral' };
   const attempted = sites.some((site) => ['logoutAttempted', 'loggedOut', 'revoked'].includes(site.outcome) || site.serverAction === 'attempted');
   if (!attempted && sites.some((site) => site.outcome !== 'cleared')) return { title: 'Review the cleanup result', detail: 'This result could not be fully interpreted. Open Activity.', tone: 'amber' };
+  // The compromise path is two steps, and finishing the first is exactly when people stop.
+  // So the result names the second instead of repeating a general caveat.
+  if (report.trigger === 'emergency') {
+    return {
+      title: `Cleared ${sites.length} site${sites.length === 1 ? '' : 's'} in this browser`,
+      detail: 'Next: open Recovery help to secure your accounts, from another device if this one may be compromised.',
+      tone: 'amber'
+    };
+  }
   return {
     title: attempted ? 'Sign-out attempted' : 'Local cleanup finished',
     detail: 'Other sessions or stolen tokens may still work.',

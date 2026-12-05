@@ -377,8 +377,15 @@ ul.plain li:last-child { margin-bottom: 0; }
 .welcome .site-list li { padding: 7px 2px; }
 .welcome .keep { margin-left: auto; }
 
-.welcome-actions { display: flex; gap: 10px; align-items: center; }
+.welcome-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .welcome-actions .primary { padding: 10px 16px; }
+
+/* The compromise path on first run. Same amber edge as the popup's entry, so the two read
+   as one feature wherever someone meets it first. */
+.emergency-card { border-left: 3px solid var(--amber); background: var(--bg); display: grid; gap: 10px; }
+.emergency-card h2 { margin: 0; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.emergency-card .emergency-steps { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
+.emergency-card .emergency-steps li::marker { color: var(--text-muted); font-weight: 650; }
 
 /* The site table can run to hundreds of rows. Without a filter and a scroll box the
    settings page becomes one enormous list nobody can navigate. */

@@ -180,6 +180,21 @@ Work through these in order. Each one exercises a layer that no automated test r
       This is the onboarding gate; if it fails, a fresh install can surprise a user.
 - [ ] Finish setup with "Turn on automatic protection"
 
+### A2. Compromise path on a fresh install
+
+Do this on a second throwaway profile, before finishing setup there.
+
+- [ ] The setup page opens with **Installing this because you think you've been
+      compromised?** at the top, and its count matches the number of signed-in sites
+- [ ] Untick one site in the list below — the card's count drops and says one is kept
+- [ ] Press **Clear this browser now**. Every non-kept site is signed out on reload; the
+      kept site stays signed in
+- [ ] The header changes to say this browser was cleared, and the result names the
+      recovery steps as next
+- [ ] In the popup, Home shows **Think you've been compromised?** without scrolling, even
+      though **Sign out of all confirmed accounts** is disabled
+- [ ] Activity shows the run as local cleanup — never *signed out* or *revoked*
+
 ### B. Local destruction (Tier 0)
 
 - [ ] Popup lists sites with confirmed login evidence first and does not list obvious junk
