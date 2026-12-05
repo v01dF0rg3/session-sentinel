@@ -223,9 +223,11 @@ function renderStep(step, isDone, isNext) {
     text.append(note);
   }
 
+  // Short, because it can repeat on most rows. What to look for is said once above the
+  // list; repeating a full sentence per account buried the accounts under it.
   if (!step.sessionsUrl) {
     const hint = document.createElement('p');
-    hint.textContent = 'No direct session list is known — open security settings and look for Devices, Sessions, Login activity, or Sign out everywhere.';
+    hint.textContent = 'No direct session link known.';
     text.append(hint);
   }
 
@@ -254,7 +256,9 @@ function renderStep(step, isDone, isNext) {
   if (!step.sessionsUrl || securityTarget !== step.sessionsUrl) {
     const open = document.createElement('button');
     open.className = !step.sessionsUrl && isNext && !isDone ? 'primary small' : 'ghost small';
-    open.textContent = step.passwordUrl ? 'Password settings' : 'Open security settings';
+    // Without a known page this opens the homepage, so the label says that. Calling it
+    // "security settings" promised a destination the button could not reach.
+    open.textContent = step.passwordUrl ? 'Password settings' : `Open ${step.domain}`;
     open.title = step.passwordUrl
       ? 'Change the password if it may be exposed; still review active sessions separately'
       : `Open ${step.domain} and find its account security controls`;

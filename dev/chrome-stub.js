@@ -278,7 +278,7 @@
     scripting: { executeScript: () => delay([{ result: { ok: true, detail: 'found' } }], 20) },
     notifications: { create: () => delay('n1', 10), clear: () => delay(true, 5) },
     runtime: {
-      getManifest: () => ({ version: '0.38.0', permissions: ['storage','alarms','idle','cookies','browsingData','scripting','tabs','notifications'] }),
+      getManifest: () => ({ version: '0.38.1', permissions: ['storage','alarms','idle','cookies','browsingData','scripting','tabs','notifications'] }),
       async sendMessage(message) {
         if (previewQuery.get('recovery') === 'save-error' && ['markRecoveryStep', 'setRecoveryScope', 'resetRecovery'].includes(message?.type)) {
           return delay({ error: 'Recovery fixture: storage unavailable' }, 20);
@@ -454,6 +454,11 @@
 
           // Local cleanup of every non-kept site in the fixture, reported the way the real
           // engine reports a local wipe: cleared locally, never signed out or revoked.
+          // Settings asks whether the optional top-sites permission is held. Unhandled, the
+          // options preview threw on load and stopped being a faithful copy of the page.
+          case 'frequencyStatus':
+            return delay({ granted: settings.useVisitFrequency === true }, 10);
+
           case 'clearAllLocal': {
             const reachable = sites.filter((site) => site.mode !== 'ignored');
             return delay({

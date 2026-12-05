@@ -408,9 +408,19 @@ function buildCandidateControl(domain) {
 function renderRunEvidence(report) {
   el.runEvidence.hidden = !report || (!report.sites?.length && !report.pending?.length && !report.skipped?.length);
   if (el.runEvidence.hidden) return;
+  // The summary already sits above this, so repeating it here said nothing new — and the
+  // fact a person most needs, WHICH site needs attention, was only inside the collapsed
+  // list. Name those sites in the title instead, so they are visible without opening it.
+  const attention = [
+    ...(report.sites ?? []).filter((site) => site.outcome === 'failed' || site.localCleanup?.status === 'incomplete').map((site) => site.domain),
+    ...(report.status === 'running' ? [] : report.pending ?? [])
+  ];
+  const named = attention.slice(0, 3).join(', ') + (attention.length > 3 ? ` and ${attention.length - 3} more` : '');
   el.runEvidenceTitle.textContent = report.status === 'running'
     ? `${overview.runInProgress ? 'Cleanup in progress' : 'Cleanup interrupted'}: ${report.pending?.length ?? 0} site(s) unfinished`
-    : `Last cleanup: ${summarize(report)}`;
+    : attention.length
+      ? `Needs attention: ${named}`
+      : `What happened on each site (${(report.sites ?? []).length})`;
   el.runEvidenceSites.replaceChildren();
   for (const site of report.sites ?? []) {
     const item = document.createElement('div');

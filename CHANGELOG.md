@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.38.1 — 4 December 2026
+
+### Say which site needs attention, and stop repeating yourself
+
+- **Activity names the problem.** A run with a failure read *"1 needs attention"*, then
+  repeated the same summary as the title of a collapsed list, and the one fact a person
+  needs — which site — was only inside that list. The title now says *"Needs attention:
+  slack.com"* (up to three names, then a count), or *"What happened on each site (12)"*
+  when nothing failed.
+- **Recovery stops burying accounts under one sentence.** *"No direct session list is
+  known — open security settings and look for Devices, Sessions, Login activity, or Sign
+  out everywhere"* was printed on most rows — six of nine in the preview. It is now said
+  once above the list, and each row says only *"No direct session link known."*
+- **Buttons say where they go.** For a site with no known page, **Open security settings**
+  opened the site's homepage — for Riot, a marketing site. It now reads **Open
+  riotgames.com**. No settings paths were guessed to make the old label true; provider links
+  still wait for verification with real accounts.
+- The settings preview no longer throws on load: the stub now answers `frequencyStatus`.
+
+Validation: 272 Node tests and 84 Chrome popup checks (up from 82) pass.
+
 ## 0.38.0 — 4 December 2026
 
 ### One clear path for someone who thinks they've just been compromised

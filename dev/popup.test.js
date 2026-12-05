@@ -292,6 +292,14 @@ try {
   check(!emergency.open && fresh.runs().filter((m) => m.type === 'clearAllLocal').length === 1 && fresh.runs().length === 1, 'Clearing sends exactly one local clear, never an account sign-out, and closes the dialog');
   await until(() => fresh.get('status-text').textContent.startsWith('Cleared'));
   check(/^Cleared \d+ sites in this browser$/.test(fresh.get('status-text').textContent) && /Recovery help/.test(fresh.get('status-detail').textContent), 'The finished clear names the recovery steps as the next step');
+  fresh.view('activity');
+  check(/^What happened on each site \(\d+\)$/.test(fresh.get('run-evidence-title').textContent), 'A clean run labels the per-site list instead of repeating the summary');
+
+  // The default fixture's last run has a failed site. Its name must be readable without
+  // expanding anything: "1 needs attention" alone gives a person nothing to act on.
+  const attention = await fixture();
+  attention.view('activity');
+  check(attention.get('run-evidence-title').textContent === 'Needs attention: slack.com', 'The site that needs attention is named in the visible title, not only inside the collapsed list');
   frame.style.height = '560px';
   await fixture('?automation=ready');
 } catch (error) {
