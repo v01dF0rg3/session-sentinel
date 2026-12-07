@@ -145,7 +145,9 @@ for Testing; the `.cmd` downloads it into `dev/.cache/` (gitignored, about 150 M
 time, or run `npx @puppeteer/browsers install chrome@stable --path dev/.cache/browsers`.
 
 Every cookie is made up and created by the test inside that temporary profile, which is
-deleted afterwards. No website is visited and your own Chrome is never touched.
+deleted afterwards, and your own Chrome is never touched. The only website loaded is
+`example.com`, the domain reserved for documentation and testing, which the built-in
+diagnostics open to prove script injection works. No made-up session is sent to a real site.
 
 It checks that the extension loads and opens setup by itself; that the setup page counts
 exactly the sites with session cookies; that on a fresh install the account button is
@@ -156,6 +158,16 @@ It also covers §D below automatically: a cookie that appears after first sight 
 account, and the account button then clears that account and leaves the unconfirmed
 candidate alone. Website sign-out is switched off for that check so nothing real is
 contacted.
+
+Finally it opens every extension page — popup, settings, setup, recovery, diagnostics — as
+an installed page and fails on any uncaught exception, `console.error`, failed resource or
+content-security-policy violation. The local previews run without the extension's CSP or
+packaged paths, so this is the only place those errors can show. The detector is proven on
+each run first: a page is made to throw and to break the CSP, and both must be caught, so
+"no errors" cannot pass vacuously. Then it runs the built-in Diagnostics against the real
+APIs and requires none to fail; a skipped check is printed with its reason rather than
+hidden. Expect one skip, *Current site detection*, because the active tab is the
+diagnostics page itself rather than a website.
 
 It does **not** prove anything about website sign-out or remote token revocation: no real
 site or account is involved. Those still need §5 and a second device.

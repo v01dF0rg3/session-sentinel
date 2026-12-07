@@ -8,7 +8,9 @@
 // deleted. Branded Chrome ignores --load-extension, hence Chrome for Testing.
 //
 // Nothing here touches a real profile or a real account. Every cookie is created by the test
-// in a temporary profile that is deleted afterwards, and no website is visited.
+// in a temporary profile that is deleted afterwards. The only website loaded is example.com,
+// the domain reserved for documentation and testing, which the built-in diagnostics open to
+// prove script injection works; no made-up session is ever sent to a real site.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
@@ -49,8 +51,11 @@ class Cdp {
     cdp.ws = new WebSocket(url);
     cdp.next = 0;
     cdp.pending = new Map();
+    /** @type {Array<{ method: string, params: any, sessionId?: string }>} */
+    cdp.events = [];
     cdp.ws.addEventListener('message', (event) => {
       const message = JSON.parse(String(event.data));
+      if (message.method) cdp.events.push({ method: message.method, params: message.params, sessionId: message.sessionId });
       const waiter = message.id !== undefined && cdp.pending.get(message.id);
       if (!waiter) return;
       cdp.pending.delete(message.id);
@@ -124,6 +129,38 @@ async function openPage(cdp, url) {
 }
 
 const message = (body) => `chrome.runtime.sendMessage(${JSON.stringify(body)})`;
+
+/**
+ * Open an extension page with error reporting switched on BEFORE it loads, so a failure
+ * during load — a blocked script, a missing import, a CSP violation — is caught rather than
+ * missed. The local previews run without the extension's CSP and packaged paths, which is
+ * exactly the class of error only an installed page can show.
+ */
+async function openWatched(cdp, url) {
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  await cdp.send('Runtime.enable', {}, sessionId);
+  await cdp.send('Log.enable', {}, sessionId);
+  await cdp.send('Page.enable', {}, sessionId);
+  await cdp.send('Page.navigate', { url }, sessionId);
+  await until(() => evaluate(cdp, sessionId,
+    `location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`), `${url} to load`);
+  return { targetId, sessionId };
+}
+
+/** Errors a page has reported so far: uncaught exceptions, console.error, browser log errors. */
+function pageErrors(cdp, sessionId) {
+  return cdp.events.filter((e) => e.sessionId === sessionId).flatMap((e) => {
+    if (e.method === 'Runtime.exceptionThrown') {
+      return [e.params.exceptionDetails?.exception?.description ?? e.params.exceptionDetails?.text ?? 'exception'];
+    }
+    if (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error') {
+      return [e.params.args?.map((a) => a.value ?? a.description).join(' ') ?? 'console.error'];
+    }
+    if (e.method === 'Log.entryAdded' && e.params.entry?.level === 'error') return [e.params.entry.text];
+    return [];
+  }).map((text) => String(text).split(String.fromCharCode(10))[0].slice(0, 200));
+}
 
 // Fictional sessions on real-looking domains, created only inside the throwaway profile.
 // Names are what a real sign-in sets, so the extension's own discovery has to find them.
@@ -266,6 +303,58 @@ async function run() {
     const kept = (domain, name) => after.some((c) => c.domain.replace(/^\./, '') === domain && c.name === name);
     check(!kept('github.com', 'user_session') && kept('gitlab.com', '_gitlab_session'),
       'Chrome confirms only the confirmed account was cleared');
+
+    // --- every page loads cleanly as an installed extension page --------------------------
+    // The previews run on a local server without the extension's CSP or packaged paths, so
+    // an error that only an installed page can produce would pass everything else.
+    //
+    // First, prove the detector can see errors at all. "No errors" from a detector that
+    // cannot detect them is a pass that proves nothing, so a page is deliberately made to
+    // throw and to violate the CSP, and both must be caught.
+    {
+      const { targetId, sessionId } = await openWatched(cdp, `chrome-extension://${extensionId}/src/ui/popup.html`);
+      await evaluate(cdp, sessionId, `setTimeout(() => { throw new Error('canary-uncaught'); }, 0); 1`);
+      await evaluate(cdp, sessionId, `(() => { const s = document.createElement('script'); s.textContent = 'window.canaryInline = 1'; document.head.append(s); return 1; })()`);
+      await sleep(600);
+      const seen = pageErrors(cdp, sessionId);
+      check(seen.some((e) => /canary-uncaught/.test(e)) && seen.some((e) => /Content Security Policy|inline script/i.test(e)),
+        'The page-error detector catches both an uncaught exception and a CSP violation', seen);
+      await cdp.send('Target.closeTarget', { targetId });
+    }
+
+    for (const page of ['popup', 'options', 'welcome', 'recovery', 'diagnostics']) {
+      const url = `chrome-extension://${extensionId}/src/ui/${page}.html`;
+      const { targetId, sessionId } = await openWatched(cdp, url);
+      await sleep(1500); // let async rendering and the first worker round-trip finish
+      const errors = pageErrors(cdp, sessionId);
+      check(errors.length === 0, `The ${page} page loads with no errors, CSP violations or failed resources`, errors);
+      if (page !== 'diagnostics') await cdp.send('Target.closeTarget', { targetId });
+
+      // --- and the built-in diagnostics pass against the real APIs -----------------------
+      if (page === 'diagnostics') {
+        await evaluate(cdp, sessionId, `document.getElementById('run').click()`);
+        // The summary updates after every check, so it is only final once the Run button is
+        // enabled again. Reading it earlier caught "1 passed" mid-run and reported a pass.
+        const summary = await until(() => evaluate(cdp, sessionId,
+          `!document.getElementById('run').disabled && /^\\d+ passed, \\d+ failed, \\d+ skipped$/.test(document.getElementById('summary').textContent)
+            ? document.getElementById('summary').textContent : null`),
+        'diagnostics to finish', 90000);
+        const rows = await evaluate(cdp, sessionId, `[...document.querySelectorAll('#results tr')]
+          .map((row) => row.textContent.replace(/\\s+/g, ' ').trim())`);
+        const counts = summary.match(/^(\d+) passed, (\d+) failed, (\d+) skipped$/).slice(1).map(Number);
+        check(counts[1] === 0 && counts[0] >= 14 && counts[0] + counts[1] + counts[2] === rows.length,
+          `Built-in diagnostics pass in the installed extension (${summary})`,
+          rows.filter((text) => !text.startsWith('✓')));
+        // A skip is not a failure, but it should never be silent: say which and why.
+        const skips = await evaluate(cdp, sessionId, `[...document.querySelectorAll('#results tr')]
+          .filter((row) => row.cells[0]?.textContent === '–')
+          .map((row) => [...row.cells].slice(1).map((cell) => cell.textContent.trim()).join(': '))`);
+        for (const skip of skips) console.log(`      note: diagnostics skipped ${skip}`);
+        const runErrors = pageErrors(cdp, sessionId);
+        check(runErrors.length === 0, 'Running diagnostics raises no page errors', runErrors);
+        await cdp.send('Target.closeTarget', { targetId });
+      }
+    }
   } finally {
     cdp?.close();
     // Chrome spawns a process tree; kill all of it, then remove the throwaway profile.
