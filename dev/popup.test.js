@@ -316,11 +316,18 @@ try {
   await until(() => ringTabs.every((id) => hello.visible(hello.get(id))));
   check(hello.get('greeting-buddy').getAttribute('aria-expanded') === 'true' && hello.runs().length === 0, 'Clicking Senti springs out all six bubbles, fully on screen, and starts nothing');
   const point = (id) => hello.get(id).dispatchEvent(new frame.contentWindow.PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  // Chrome resizes a popup to fit its page, so the page must not change height as the speech
+  // changes, or the whole window jumps while the user points at bubbles.
+  const petHeight = () => Math.round(hello.doc.body.getBoundingClientRect().height);
+  const heights = new Set([petHeight()]);
+  for (const id of ringTabs) { point(id); heights.add(petHeight()); }
   point('pet-accounts');
   check(hello.get('greeting-hello').textContent === 'Accounts' && /signed in/.test(hello.get('greeting-line').textContent), 'Senti explains a bubble when it is pointed at or focused');
   point('pet-signout');
   check(hello.doc.querySelector('.greeting-buddy-art').classList.contains('is-fierce') && /5 confirmed accounts/.test(hello.get('greeting-line').textContent), 'Pointing at sign-out makes Senti fierce and counts confirmed accounts only');
   hello.get('pet-signout').click();
+  heights.add(petHeight());
+  check(heights.size === 1, `The popup keeps one height while pointing at every bubble and asking to sign out (${[...heights].join(', ')}px)`);
   check(!hello.get('pet-confirm').hidden && hello.runs().length === 0 && hello.doc.activeElement === hello.get('pet-confirm-yes'), 'The sign-out bubble asks first, in the speech bubble, and starts nothing');
   hello.get('pet-confirm-no').click();
   check(hello.get('pet-confirm').hidden && hello.runs().length === 0 && hello.doc.body.dataset.greeting === 'true', 'Not now backs out without starting anything');

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.41.2 — 6 December 2026
+
+### The window no longer jumps while you point at bubbles
+
+Chrome resizes a popup to fit its page, and Senti's speech bubble is one line for some
+bubbles, two for others, and taller again when it asks before signing out. So the whole
+window grew and shrank as you moved between bubbles. Senti's home now keeps one height
+(462px) with room for the longest speech, and the bubble grows upward into that room
+instead of pushing Senti down. A new popup check points at every bubble and opens the
+sign-out question, and fails if the height changes.
+
 ## 0.41.1 — 6 December 2026
 
 ### Senti floats on its own

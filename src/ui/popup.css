@@ -216,8 +216,13 @@ body.popup[data-greeting="true"] .greeting { position: static; display: flex; fl
 /* Chrome always paints a popup as an opaque window, so true transparency is impossible.
    The pet view gets as close as it can: no header (Settings is one of the bubbles), no
    tinted panel, and a window that shrinks to fit Senti. Senti floats on the plain page
-   colour with only its own glow and a few stars around it. Menus return to full size. */
-body.popup[data-greeting="true"] { height: auto; padding-top: 10px; }
+   colour with only its own glow and a few stars around it. Menus return to full size.
+   The window keeps one size while you point at bubbles: Chrome resizes a popup to fit
+   its page, so the page is tall enough for the longest speech (the sign-out question
+   with its two buttons) and the bubble grows upward into that room, never pushing
+   Senti down. min-height rather than height, so a large browser font still fits. */
+body.popup[data-greeting="true"] { height: auto; min-height: 462px; padding-top: 10px; }
+body.popup[data-greeting="true"] .speech { margin-top: auto; }
 body.popup[data-greeting="true"] > .header { display: none; }
 .pet-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .greeting > :not(.pet-sky) { position: relative; z-index: 1; }
