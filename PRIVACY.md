@@ -1,6 +1,6 @@
 # Privacy Policy — Session Sentinel
 
-Last updated: 5 September 2026. Applies to version 0.41.3.
+Last updated: 5 September 2026. Applies to version 0.42.0.
 
 ## The short version
 

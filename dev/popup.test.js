@@ -321,6 +321,11 @@ try {
   const petHeight = () => Math.round(hello.doc.body.getBoundingClientRect().height);
   const heights = new Set([petHeight()]);
   for (const id of ringTabs) { point(id); heights.add(petHeight()); }
+  check(hello.visible(hello.get('pet-site')) && hello.get('pet-site-domain').textContent === 'youtube.com', "Senti's screen names the site in the current tab");
+  point('pet-site');
+  heights.add(petHeight());
+  check(hello.get('greeting-hello').textContent === 'This site' && hello.get('greeting-line').textContent.length > 20 && !/signed (you )?out|revoked|safe now/i.test(hello.get('greeting-line').textContent),
+    'Pointing at the site chip has Senti say what it knows about the site, claiming no outcome');
   point('pet-accounts');
   check(hello.get('greeting-hello').textContent === 'Accounts' && /signed in/.test(hello.get('greeting-line').textContent), 'Senti explains a bubble when it is pointed at or focused');
   point('pet-signout');
@@ -337,6 +342,13 @@ try {
   hello.get('pet-confirm-yes').click();
   check(hello.runs().filter((m) => m.type === 'runNow').length === 1 && hello.runs().length === 1 && hello.doc.body.dataset.greeting === 'false', 'Yes starts exactly one confirmed-account run and shows its progress in the menu');
   await until(() => hello.doc.body.dataset.working === 'false');
+
+  const siteChip = await fixture('?greeting=stay');
+  siteChip.get('pet-site').click();
+  check(siteChip.doc.body.dataset.greeting === 'false' && siteChip.doc.body.dataset.view === 'home' && siteChip.visible(siteChip.get('current-site')) && siteChip.runs().length === 0,
+    "Clicking the site chip opens the menu at that site's tools and starts nothing");
+  const noSite = await fixture('?popup=empty&greeting=stay');
+  check(!noSite.visible(noSite.get('pet-site')), 'With no website in the tab, the site chip stays out of the way');
 
   const worried = await fixture('?greeting=stay');
   worried.get('greeting-buddy').click();

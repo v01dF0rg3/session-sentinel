@@ -250,6 +250,29 @@ body.popup[data-greeting="true"] > .header { display: none; }
 .speech.is-swapping :is(#greeting-hello, #greeting-line) { animation: speech-swap .22s ease-out; }
 .pet-confirm:not([hidden]) { animation: speech-swap .22s ease-out; }
 
+/* The site in the current tab: a small pill at the top. The dot says what Senti knows
+   (accent: an account was seen; amber: maybe; green: kept; grey: nothing seen). */
+.pet-site { display: inline-flex; align-items: center; gap: 6px; max-width: 316px; min-height: 26px; margin: 0 0 8px; padding: 3px 11px 3px 9px; border: 1px solid var(--border); border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 1px 3px #00000010; color: var(--text-muted); font-size: 11.5px; line-height: 1.2;
+  animation: bubble-pop .45s cubic-bezier(.3,1.5,.5,1) .15s backwards; transition: border-color .15s ease, transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s ease; }
+/* While Senti asks before signing out, the question needs the room and the chip does not. */
+.greeting:has(#pet-confirm:not([hidden])) .pet-site { display: none; }
+.pet-site:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 18%, transparent); }
+.pet-site strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 650; }
+.pet-site-on { flex-shrink: 0; }
+.pet-site-dot { position: relative; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--text-muted) 55%, transparent); }
+.pet-site[data-state="confirmed"] .pet-site-dot { background: var(--accent); }
+.pet-site[data-state="confirmed"] .pet-site-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: site-ping 2.4s ease-out infinite; }
+.pet-site[data-state="candidate"] .pet-site-dot { background: var(--amber); }
+.pet-site[data-state="kept"] .pet-site-dot { background: var(--green); }
+.pet-site-tag { flex-shrink: 0; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 650; }
+.pet-site[data-state="candidate"] .pet-site-tag { background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber); }
+.pet-site[data-state="kept"] .pet-site-tag { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+@keyframes site-ping { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+/* Arriving from the chip, the site card glows once so it is easy to find. */
+.popup .current.is-pointed { animation: site-found 1.4s ease-out; }
+@keyframes site-found { 0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent), var(--shadow-soft); } 100% { box-shadow: 0 0 0 3px transparent, var(--shadow-soft); } }
+
 /* The stage: a glow, a cushion, Senti, and the ring of bubbles around it. */
 .pet-zone { width: 332px; height: 262px; margin-top: 6px; flex-shrink: 0; }
 .pet-zone > * { position: absolute; left: 50%; top: 50%; }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.42.0 — 6 December 2026
+
+### Senti shows the site you're on
+
+Senti's screen now has a small chip at the top naming the site in the current tab, with a
+dot for what Senti knows about it: an account was seen there, maybe signed in, kept, or
+nothing seen. Pointing at the chip has Senti explain that in a sentence; clicking it opens
+the menu at that site's own tools (sign out of just this site, keep it, clear its local
+data), and the site card glows once so it is easy to find. The chip claims no more than
+the evidence: "account seen" means a sign-in was confirmed, not that the session is still
+live. With no website in the tab, the chip is not shown. It hides while Senti asks before
+signing out, so the popup keeps its one height.
+
 ## 0.41.3 — 6 December 2026
 
 ### Senti's bubbles open what they say again

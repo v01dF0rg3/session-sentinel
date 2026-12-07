@@ -8,7 +8,7 @@ import { compromiseAdviceFor } from '../core/session-pages.js';
 import { atLeast } from '../core/risk.js';
 import { groupByTier } from '../core/relevance.js';
 import { createSignoutPrompt } from './signout-prompt.js';
-import { accountGroups, automationState, compactResult, greetingCopy, progressDetail, runProgress, createPopupTabs } from './popup-view.js';
+import { accountGroups, automationState, compactResult, greetingCopy, petSiteCopy, progressDetail, runProgress, createPopupTabs } from './popup-view.js';
 
 /** @type {any} */
 let overview = null;
@@ -146,6 +146,7 @@ function showOverviewError(message) {
   el.enabledLabel.textContent = 'Automation unknown';
   el.toggleEnabled.disabled = true;
   renderGreeting(false, 0, true);
+  renderPetSite(null);
 }
 
 function render() {
@@ -225,6 +226,7 @@ function render() {
   el.activityPreview.dataset.attention = String(attention);
   el.activityDot.hidden = !attention && !overview.runInProgress && !actionInProgress;
   renderGreeting(attention, groups.confirmed.length);
+  renderPetSite(petSiteCopy({ domain: currentDomain, sites, relevance: overview.relevance }));
   document.getElementById('tab-activity').setAttribute('aria-label', attention ? 'Activity, needs attention' : 'Activity');
   if (displayedReport) {
     const when = new Date(displayedReport.finishedAt ?? displayedReport.startedAt);
@@ -853,6 +855,8 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let petBase = { hello: 'Hi there!', line: 'Let me take a look around…', mood: 'cute' };
 let petConfirmed = 0;
 let petCanSignOut = false;
+/** @type {ReturnType<typeof petSiteCopy>} */
+let petSite = null;
 let petCloseTimer = 0;
 
 document.getElementById('greeting').dataset.time = (() => {
@@ -907,7 +911,7 @@ function renderGreeting(attention, confirmed, error = false) {
   petAccountCount.hidden = !confirmed;
   petAccountCount.textContent = confirmed > 99 ? '99+' : String(confirmed);
   petAttention.hidden = !attention;
-  const pointed = petZone.querySelector('.pet-tab:is(:hover, :focus-visible)');
+  const pointed = document.querySelector('#greeting :is(.pet-tab, .pet-site):is(:hover, :focus-visible)');
   if (!pointed) petRestore();
 }
 
@@ -1052,4 +1056,42 @@ document.getElementById('back-to-pet').addEventListener('click', () => {
   document.body.dataset.greeting = 'true';
   render();
   petBuddy.focus();
+});
+
+// The site in the current tab, as a chip above Senti. Pointing at it has Senti say what it
+// knows about the site; clicking it opens the menu at that site's own tools.
+const petSiteButton = /** @type {HTMLButtonElement} */ (document.getElementById('pet-site'));
+const petSiteDomain = /** @type {HTMLElement} */ (document.getElementById('pet-site-domain'));
+const petSiteTag = /** @type {HTMLElement} */ (document.getElementById('pet-site-tag'));
+
+/** @param {ReturnType<typeof petSiteCopy>} copy */
+function renderPetSite(copy) {
+  petSite = copy;
+  const domain = overview?.currentDomain ?? '';
+  petSiteButton.hidden = !copy;
+  if (!copy) return;
+  petSiteButton.dataset.state = copy.state;
+  petSiteDomain.textContent = domain;
+  petSiteTag.textContent = copy.tag;
+  petSiteTag.hidden = !copy.tag;
+  petSiteButton.setAttribute('aria-label', `On ${domain}${copy.tag ? `, ${copy.tag}` : ''}. Open this site's tools`);
+  petSiteButton.title = domain;
+}
+
+const petSiteSay = () => {
+  if (!petSite || !petConfirm.hidden) return;
+  petSay('This site', petSite.line);
+  setPetMood('happy');
+};
+petSiteButton.addEventListener('pointerenter', petSiteSay);
+petSiteButton.addEventListener('focus', petSiteSay);
+petSiteButton.addEventListener('pointerleave', petRestore);
+petSiteButton.addEventListener('blur', petRestore);
+petSiteButton.addEventListener('click', () => {
+  openMenuAt('home');
+  if (el.current.hidden) return;
+  el.current.scrollIntoView({ block: 'nearest' });
+  el.current.classList.remove('is-pointed');
+  void el.current.offsetWidth;
+  el.current.classList.add('is-pointed');
 });

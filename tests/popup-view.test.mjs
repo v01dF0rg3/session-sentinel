@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accountGroups, automationState, compactResult, greetingCopy, progressDetail, runProgress } from '../src/ui/popup-view.js';
+import { accountGroups, automationState, compactResult, greetingCopy, petSiteCopy, progressDetail, runProgress } from '../src/ui/popup-view.js';
 
 test('missing account evidence never promotes cookie sites to Confirmed', () => {
   const sites = [{ domain: 'visitor.example' }];
@@ -141,5 +141,20 @@ test('the greeting is friendly but claims no more than the evidence', () => {
   for (const state of [{}, { onboarded: true, confirmed: 5 }, { attention: true }, { paused: true }, { error: true }]) {
     const { hello, line } = greetingCopy(state);
     assert.doesNotMatch(`${hello} ${line}`, /signed (you )?out|revoked|safe now|protected/i, 'the greeting never claims an outcome');
+  }
+});
+
+test('the pet screen names the current site with no more than the evidence shows', () => {
+  const sites = [{ domain: 'github.com' }, { domain: 'kept.example', mode: 'ignored' }, { domain: 'maybe.example', needsConfirmation: true }, { domain: 'news.example' }];
+  const relevance = { confirmed: ['github.com', 'kept.example'] };
+  assert.equal(petSiteCopy({ domain: null, sites, relevance }), null);
+  assert.equal(petSiteCopy({ domain: 'github.com', sites, relevance })?.state, 'confirmed');
+  assert.equal(petSiteCopy({ domain: 'kept.example', sites, relevance })?.state, 'kept');
+  assert.equal(petSiteCopy({ domain: 'maybe.example', sites, relevance })?.state, 'candidate');
+  assert.equal(petSiteCopy({ domain: 'news.example', sites, relevance })?.state, 'quiet');
+  assert.equal(petSiteCopy({ domain: 'unseen.example', sites, relevance })?.state, 'quiet');
+  for (const domain of ['github.com', 'kept.example', 'maybe.example', 'news.example']) {
+    const copy = petSiteCopy({ domain, sites, relevance });
+    assert.doesNotMatch(`${copy?.tag} ${copy?.line}`, /signed (you )?out|revoked|safe now|logged out/i);
   }
 });

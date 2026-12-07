@@ -130,3 +130,27 @@ export function greetingCopy(state = {}) {
   if (n) return { hello, line: `I’ve seen you sign in to ${n} ${n === 1 ? 'account' : 'accounts'} here. I can help you sign out when you’re done.`, mood: 'cute' };
   return { hello, line: 'I’m keeping watch. Nothing needs tidying right now.', mood: 'cute' };
 }
+
+/**
+ * What Senti's screen says about the site in the current tab. The tag is a short label for
+ * the chip; the line is what Senti says when the chip is pointed at. Never more than the
+ * evidence: "account seen" means the engine confirmed a sign-in here, not that the session
+ * is still live, and nothing here claims a sign-out happened.
+ * @param {{ domain?: string | null, sites?: any[], relevance?: any }} state
+ * @returns {{ state: 'confirmed' | 'kept' | 'candidate' | 'quiet', tag: string, line: string } | null}
+ */
+export function petSiteCopy({ domain, sites = [], relevance = {} } = {}) {
+  if (!domain) return null;
+  const groups = accountGroups(sites, relevance);
+  const site = sites.find((/** @type {any} */ s) => s.domain === domain);
+  if (site?.mode === 'ignored') {
+    return { state: 'kept', tag: 'kept', line: 'You asked me to leave this site alone, so I skip it when I tidy up.' };
+  }
+  if (groups.confirmed.some((/** @type {any} */ s) => s.domain === domain)) {
+    return { state: 'confirmed', tag: 'account seen', line: 'I’ve seen you sign in here. Click to sign out of just this site, or to keep it.' };
+  }
+  if (groups.candidates.some((/** @type {any} */ s) => s.domain === domain)) {
+    return { state: 'candidate', tag: 'maybe', line: 'You might be signed in here. I haven’t seen proof, so bulk sign-out skips it.' };
+  }
+  return { state: 'quiet', tag: '', line: 'I haven’t seen you sign in here, so there’s nothing for me to sign out of.' };
+}
