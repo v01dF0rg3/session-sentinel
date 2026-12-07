@@ -158,7 +158,25 @@ candidate alone. Website sign-out is switched off for that check so nothing real
 contacted.
 
 It does **not** prove anything about website sign-out or remote token revocation: no real
-site or account is involved. Those still need §4 and a second device.
+site or account is involved. Those still need §5 and a second device.
+
+**It cannot test cleanup around browser close, and does not pretend to.** Measured in
+Chrome for Testing 158, December 2026:
+
+- An extension loaded with `--load-extension`, or with the DevTools `Extensions.loadUnpacked`
+  command, is session-only. After a restart it is either reloaded fresh or gone, and in
+  neither case did `runtime.onStartup` reach it — so the startup retry, the part of the
+  design that does the real work, never ran. A real **Load unpacked** install persists and
+  is not affected by this.
+- Chrome exited 120–200 ms after its last window closed, in headless and in a real window,
+  whether closed by the protocol or by closing the last tab. In none of those runs did the
+  close-time handler write a single entry to the persistent activity log, even with its
+  worker already awake.
+
+A browser-close check here would therefore pass because nothing ran, not because the setup
+gate or the cleanup worked, so there is none. The second point is consistent with the
+design's own premise: cleanup at the moment of closing is best effort, and the startup
+retry carries it. Verify that on a real install with §5 G.
 
 ## 4. Built-in diagnostics (in Chrome, one click)
 
@@ -278,7 +296,13 @@ Do this on a second throwaway profile, before finishing setup there.
 
 - [ ] Set inactivity to 1 minute in settings, leave the machine alone, confirm it fires
 - [ ] Lock the screen → unlock → configured high-risk local session data is cleared
-- [ ] Close the browser entirely, reopen → any unfinished configured local cleanup is retried
+- [ ] Close the browser entirely, reopen → any unfinished configured local cleanup is retried.
+      This is the one trigger nothing automated can check (see §3). To see which path did the
+      work, open Settings → **Check it works** → activity log after reopening: a
+      `browser:startup` entry followed by `run:start browserClose` is the startup retry; a
+      `window:removed` entry before it means the close-time cleanup got a chance to run.
+      If `browser:startup` never appears, the startup retry is not running on your install —
+      report that, with the copied log, because it is the path the design depends on.
 - [ ] Restored tabs on cleared sites reload themselves rather than showing a stale
       signed-in page
 
