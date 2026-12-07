@@ -28,6 +28,8 @@
   --mascot-ink: #24223a;
   --mascot-cheek: #f7a6c4;
   --spark: #f2b53a;
+  --mascot-fierce: #6a4bd0;
+  --alarm: #e2445c;
   --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --shadow-soft: 0 1px 2px #2a256012, 0 4px 14px #2a25600f;
 }
@@ -55,6 +57,8 @@
     --mascot-ink: #1d1b33;
     --mascot-cheek: #f7a8c4;
     --spark: #f7cf6a;
+    --mascot-fierce: #8467ee;
+    --alarm: #ff6b81;
     --shadow-soft: 0 1px 2px #0005, 0 6px 18px #0004;
   }
 }
@@ -517,11 +521,64 @@ th { color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform
 @keyframes broom-sweep { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
 @keyframes card-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+/* --- moods -----------------------------------------------------------------
+   Cute for everyday things; fierce when it is actually going after sessions or when you
+   may have been compromised; determined on the recovery page; delighted when a clear
+   finishes. Moods are decoration only: the words on the page always say what happened. */
+.mascot-happy-eyes, .mascot-lids, .mascot-brows, .mascot-grin, .mascot-vein, .mascot-steam, .mascot-hearts { opacity: 0; transition: opacity .18s ease; }
+.mascot-eyes, .mascot-smile { transition: opacity .18s ease; }
+.mascot-body, .mascot-lids { transition: fill .3s ease; }
+.mascot-lids { fill: var(--mascot); }
+.mascot-brows { fill: none; stroke: var(--mascot-ink); stroke-width: 2; stroke-linecap: round; }
+.mascot-happy-eyes { fill: none; stroke: var(--mascot-ink); stroke-width: 1.7; stroke-linecap: round; }
+.mascot-grin-mouth { fill: var(--mascot-ink); }
+.mascot-fangs { fill: #fff; }
+.mascot-vein { fill: none; stroke: var(--alarm); stroke-width: 1.5; stroke-linecap: round; transform-origin: center; }
+.mascot-steam { fill: var(--text-muted); }
+.mascot-hearts { fill: var(--mascot-cheek); }
+.mascot-hearts path { transform-origin: center; }
+
+/* Determined: brows down, lids lowered, mouth set. Still, so a long checklist stays calm. */
+:is(.mascot.is-determined) .mascot-lids, :is(.mascot.is-determined) .mascot-brows { opacity: 1; }
+:is(.mascot.is-determined) .mascot-smile { transform: scaleX(.8) scaleY(-.35); transform-origin: center; }
+
+/* Fierce: a deeper violet, narrowed eyes, fangs, an anger mark, steam and a frantic broom. */
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-body, :is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-lids { fill: var(--mascot-fierce); }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-arm { stroke: var(--mascot-fierce); }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-hand { fill: var(--mascot-fierce); }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-lids, :is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-brows, :is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-grin, :is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-vein, :is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-steam { opacity: 1; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-smile { opacity: 0; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-cheek { fill: var(--alarm); opacity: .4; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-beacon { fill: var(--alarm); animation: alarm-blink .7s steps(2, jump-none) infinite; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-bob { animation: mascot-rumble .28s linear infinite; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-shadow { animation: none; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-broom { animation: broom-sweep .2s ease-in-out infinite alternate; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-vein { animation: vein-throb .6s ease-in-out infinite; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-steam circle { animation: steam-rise 1.1s ease-out infinite; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .mascot-steam circle + circle { animation-delay: .5s; }
+:is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .spark, :is(.mascot.is-fierce, #panel-home:has(#logout-all:hover:not(:disabled), #open-emergency:hover) .mascot, body.welcome:has(.emergency-card:hover, #emergency-clear[data-state="working"]):not(:has(#emergency-clear[data-state="done"])) .welcome-head .mascot) .spark-dot { visibility: hidden; }
+
+/* Delighted: happy eyes, a hop, and hearts. Clicking the popup's sentinel does this too. */
+:is(.mascot.is-giggling, body.welcome:has(#emergency-clear[data-state="done"]) .welcome-head .mascot) .mascot-eyes { opacity: 0; }
+:is(.mascot.is-giggling, body.welcome:has(#emergency-clear[data-state="done"]) .welcome-head .mascot) .mascot-happy-eyes { opacity: 1; }
+:is(.mascot.is-giggling, body.welcome:has(#emergency-clear[data-state="done"]) .welcome-head .mascot) .mascot-smile { transform: scale(1.3, 1.5); transform-origin: center; }
+.mascot.is-giggling .mascot-bob { animation: mascot-hop .5s cubic-bezier(.3,1.6,.5,1) 2; }
+.mascot.is-giggling .mascot-hearts { opacity: 1; }
+.mascot.is-giggling .mascot-hearts path { animation: heart-float 1.2s ease-out both; }
+.mascot.is-giggling .mascot-hearts path + path { animation-delay: .15s; }
+.session-art { cursor: pointer; }
+
+@keyframes mascot-rumble { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-.7px, .3px) rotate(-1deg); } 75% { transform: translate(.7px, -.3px) rotate(1deg); } }
+@keyframes alarm-blink { 50% { opacity: .35; } }
+@keyframes vein-throb { 50% { transform: scale(1.25); } }
+@keyframes steam-rise { 0% { opacity: 0; transform: translateY(2px) scale(.6); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-7px) scale(1.3); } }
+@keyframes heart-float { 0% { opacity: 0; transform: translateY(3px) scale(.4); } 25% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-10px) scale(.9); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 .mascot-broom-bristles { fill: none; stroke: #c99325; stroke-width: .8; stroke-linecap: round; }
 .mascot-beacon-dim { opacity: .45; }
 .mascot-sleepy .mascot-beacon { animation: none; }
-.mascot-arm { fill: none; stroke: var(--mascot); stroke-width: 3.4; stroke-linecap: round; }
-.mascot-hand { fill: var(--mascot); stroke: color-mix(in srgb, var(--mascot-ink) 25%, var(--mascot)); stroke-width: .7; }
+.mascot-arm { fill: none; stroke: var(--mascot); stroke-width: 3.4; stroke-linecap: round; transition: stroke .3s ease; }
+.mascot-hand { transition: fill .3s ease; fill: var(--mascot); stroke: color-mix(in srgb, var(--mascot-ink) 25%, var(--mascot)); stroke-width: .7; }
