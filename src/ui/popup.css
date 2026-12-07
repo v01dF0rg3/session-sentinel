@@ -27,7 +27,7 @@ body.popup[data-view="accounts"], body.popup[data-view="activity"] { height: 560
 .popup-nav { display: grid; grid-template-columns: 1fr 1.25fr 1fr; padding: 3px; gap: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-sunken); margin-bottom: 12px; flex-shrink: 0; }
 .popup-nav button { min-height: 30px; padding: 3px 6px; color: var(--text-muted); background: transparent; border-radius: 8px; font-size: 12px; }
 .popup-nav button:hover:not([aria-selected="true"]) { color: var(--text); background: color-mix(in srgb, var(--surface) 55%, transparent); }
-.popup-nav button[aria-selected="true"] { color: var(--text); background: var(--surface); box-shadow: 0 1px 2px #5a3c2014, 0 2px 6px #5a3c200f; font-weight: 650; animation: tab-pop .28s cubic-bezier(.3,1.5,.5,1); }
+.popup-nav button[aria-selected="true"] { color: var(--text); background: var(--surface); box-shadow: 0 1px 2px #2a256014, 0 2px 6px #2a25600f; font-weight: 650; animation: tab-pop .28s cubic-bezier(.3,1.5,.5,1); }
 .nav-count { display: inline-block; min-width: 16px; margin-left: 3px; padding: 0 5px; font-size: 10px; line-height: 15px; border-radius: 999px; color: var(--text-muted); background: var(--bg-sunken); }
 [aria-selected="true"] .nav-count { color: var(--accent); background: var(--accent-soft); }
 .activity-dot { display: inline-block; width: 5px; height: 5px; margin: 0 0 2px 3px; border-radius: 50%; background: var(--amber); }
@@ -101,7 +101,7 @@ body.popup[data-view="accounts"], body.popup[data-view="activity"] { height: 560
 .face-happy, .face-mouth { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .face-happy { opacity: 0; }
 .face-cheeks { fill: var(--mascot-cheek); opacity: .7; }
-/* Working: a ring of clay chases around the face, the face itself stays still and calm. */
+/* Working: a ring of accent colour chases around the face, the face itself stays still and calm. */
 .popup #status.busy .status-orbit::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--accent); border-right-color: color-mix(in srgb, var(--accent) 40%, transparent); animation: working-orbit .9s linear infinite; }
 .popup #status.busy .status-orbit { animation: mascot-float 1.4s ease-in-out infinite; }
 .popup #status.busy .face-mouth { transform: scaleX(.6); }

@@ -1,61 +1,61 @@
 /* Shared styling for the popup and the options page. Follows the browser's theme. */
 
-/* Warm paper, a clay accent and soft corners: calm enough for a bad day, friendly enough
+/* Soft lavender, a periwinkle accent and soft corners: calm enough for a bad day, friendly enough
    that people are happy to open it on a good one. Every text pair here is checked at
    4.5:1 or better against the surface it sits on, in both themes. */
 :root {
   color-scheme: light dark;
 
-  --bg: #faf8f3;
-  --bg-sunken: #f2eee5;
-  --surface: #fffdf9;
-  --border: #e6dfd2;
-  --text: #29261f;
-  --text-muted: #6b6457;
-  --accent: #ad4f2d;
-  --accent-soft: #f6e3d6;
+  --bg: #f7f7fc;
+  --bg-sunken: #eeeef8;
+  --surface: #ffffff;
+  --border: #e1e0f0;
+  --text: #24223a;
+  --text-muted: #625f7d;
+  --accent: #5b4fd6;
+  --accent-soft: #ebe8fd;
   --accent-text: #ffffff;
-  --green: #3d7a4f;
-  --amber: #94590a;
-  --red: #b23a2b;
-  --critical: #b23a2b;
-  --high: #94590a;
-  --medium: #43688f;
-  --low: #6b6457;
+  --green: #2f7d5b;
+  --amber: #8f5c00;
+  --red: #b3364a;
+  --critical: #b3364a;
+  --high: #8f5c00;
+  --medium: #3f69a6;
+  --low: #625f7d;
   --radius: 10px;
-  --mascot: #d9774f;
-  --mascot-belly: #fbe1d1;
-  --mascot-ink: #2e2620;
-  --mascot-cheek: #f2a08a;
-  --spark: #d6a13c;
+  --mascot: #9089f2;
+  --mascot-belly: #e9e6ff;
+  --mascot-ink: #24223a;
+  --mascot-cheek: #f7a6c4;
+  --spark: #f2b53a;
   --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --shadow-soft: 0 1px 2px #5a3c2010, 0 4px 14px #5a3c200d;
+  --shadow-soft: 0 1px 2px #2a256012, 0 4px 14px #2a25600f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1f1d1a;
-    --bg-sunken: #2a2723;
-    --surface: #262420;
-    --border: #3b3731;
-    --text: #f3efe7;
-    --text-muted: #b5ad9f;
-    --accent: #e8957a;
-    --accent-soft: #3a2c25;
-    --accent-text: #2a1a12;
-    --green: #7cc494;
-    --amber: #e5b25c;
-    --red: #f08a7a;
-    --critical: #f08a7a;
-    --high: #e5b25c;
-    --medium: #93b4d8;
-    --low: #b5ad9f;
-    --mascot: #e08a6c;
-    --mascot-belly: #f6cdb8;
-    --mascot-ink: #2a1f1a;
-    --mascot-cheek: #f4a48f;
-    --spark: #f0c766;
-    --shadow-soft: 0 1px 2px #0004, 0 6px 18px #0003;
+    --bg: #191a2b;
+    --bg-sunken: #22233a;
+    --surface: #1f2033;
+    --border: #33344f;
+    --text: #ecebf8;
+    --text-muted: #aaa8c6;
+    --accent: #a9a0ff;
+    --accent-soft: #2c2a4d;
+    --accent-text: #1b1748;
+    --green: #7dd3a8;
+    --amber: #f0bf5f;
+    --red: #ff8fa3;
+    --critical: #ff8fa3;
+    --high: #f0bf5f;
+    --medium: #93b4e8;
+    --low: #aaa8c6;
+    --mascot: #a39cf5;
+    --mascot-belly: #e4e0ff;
+    --mascot-ink: #1d1b33;
+    --mascot-cheek: #f7a8c4;
+    --spark: #f7cf6a;
+    --shadow-soft: 0 1px 2px #0005, 0 6px 18px #0004;
   }
 }
 
@@ -95,7 +95,7 @@ body.popup > .footer { flex-shrink: 0; }
 .popup-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .popup-content > .sites { overflow: visible; }
 body.options { max-width: 720px; margin: 0 auto; padding: 28px 24px 48px; }
-/* A soft warm glow behind the page header, like light through a window. */
+/* A soft glow behind the page header, like light through a window. */
 html:has(body.options) { background: radial-gradient(900px 340px at 50% -120px, var(--accent-soft), transparent 70%) no-repeat, var(--bg); min-height: 100%; }
 body.options { background: transparent; }
 
@@ -127,8 +127,8 @@ button:disabled { opacity: .55; cursor: default; }
   border-radius: 6px;
 }
 
-.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); padding: 8px 12px; font-weight: 600; box-shadow: 0 1px 0 #ffffff26 inset, 0 2px 8px #ad4f2d24; transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
-.primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 1px 0 #ffffff26 inset, 0 6px 16px #ad4f2d33; }
+.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); padding: 8px 12px; font-weight: 600; box-shadow: 0 1px 0 #ffffff26 inset, 0 2px 8px color-mix(in srgb, var(--accent) 18%, transparent); transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+.primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 1px 0 #ffffff26 inset, 0 6px 16px color-mix(in srgb, var(--accent) 26%, transparent); }
 .primary:active:not(:disabled) { transform: translateY(0); }
 .ghost { background: transparent; color: var(--text); border-color: var(--border); padding: 6px 10px; transition: background-color .14s ease, border-color .14s ease; }
 .ghost:hover:not(:disabled) { background: var(--bg-sunken); }
@@ -469,7 +469,7 @@ th { color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform
 .evidence-warning { color: var(--red, #ff6868); }
 
 /* --- the sentinel ----------------------------------------------------------
-   A small clay-coloured lookout with a broom: it keeps watch, then tidies up. Drawn in
+   A small lavender lookout with a broom: it keeps watch, then tidies up. Drawn in
    SVG and moved only with transforms and opacity, so it costs nothing to animate.
    Purely decorative everywhere it appears (aria-hidden), and every motion below is
    switched off for people who ask their system for reduced motion. */
@@ -484,8 +484,8 @@ th { color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform
 .mascot-beacon { fill: var(--spark); transform-origin: center; }
 .mascot-cheek { fill: var(--mascot-cheek); opacity: .55; }
 .mascot-shine { fill: #fff; opacity: .35; }
-.mascot-broom-handle { fill: none; stroke: #9a6b45; stroke-width: 2.2; stroke-linecap: round; }
-.mascot-broom-head { fill: var(--spark); stroke: #b07c2c; stroke-width: 1; stroke-linejoin: round; }
+.mascot-broom-handle { fill: none; stroke: #a8865f; stroke-width: 2.2; stroke-linecap: round; }
+.mascot-broom-head { fill: var(--spark); stroke: #c99325; stroke-width: 1; stroke-linejoin: round; }
 .mascot-broom { transform-origin: 50% 0%; }
 .mascot .spark { fill: none; stroke: var(--spark); stroke-width: 1.8; stroke-linecap: round; transform-origin: center; }
 .mascot .spark-dot { fill: var(--accent); opacity: .5; transform-origin: center; }
@@ -520,7 +520,7 @@ th { color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-.mascot-broom-bristles { fill: none; stroke: #b07c2c; stroke-width: .8; stroke-linecap: round; }
+.mascot-broom-bristles { fill: none; stroke: #c99325; stroke-width: .8; stroke-linecap: round; }
 .mascot-beacon-dim { opacity: .45; }
 .mascot-sleepy .mascot-beacon { animation: none; }
 .mascot-arm { fill: none; stroke: var(--mascot); stroke-width: 3.4; stroke-linecap: round; }

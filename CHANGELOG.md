@@ -2,15 +2,15 @@
 
 ## 0.39.0 — 6 December 2026
 
-### A warmer look, and a small friend
+### A softer look, and a small friend
 
 A visual pass across every page. Nothing about what the extension does has changed.
 
-- **Warm palette.** Ivory paper, a clay accent and soft corners replace the cool blue, in
-  light and dark. Every text colour was checked at 4.5:1 or better against its surface.
+- **Softer palette.** Lavender-white with a periwinkle accent and soft corners, and a deep
+  indigo (not black) in dark mode. Every text colour was checked at 4.5:1 or better against its surface.
 - **Serif headings** for page titles, dialogs and the popup's hero, so it reads more like a
   calm note than a control panel. Body text stays in the system font.
-- **The sentinel.** A small clay lookout with a broom now lives in the popup's hero, the
+- **The sentinel.** A small lavender lookout with a broom now lives in the popup's hero, the
   header tile, setup and the recovery page. It floats gently, blinks now and then, and hops
   when you hover near it. On an empty Activity tab it is asleep.
 - **A status face.** The status icon is the sentinel's face: focused with a chasing ring
