@@ -111,3 +111,22 @@ export function createPopupTabs(root) {
   select('home');
   return { select };
 }
+
+/**
+ * What the buddy says when the popup opens. Friendly and short, and never more than the
+ * evidence supports: it counts confirmed accounts only and never says anything was signed
+ * out. The mood only picks a face; the words carry the meaning.
+ * @param {{ error?: boolean, paused?: boolean, onboarded?: boolean, attention?: boolean, confirmed?: number, hour?: number }} state
+ * @returns {{ hello: string, line: string, mood: 'cute' | 'happy' | 'sleepy' | 'worried' }}
+ */
+export function greetingCopy(state = {}) {
+  const hour = Number.isInteger(state.hour) ? state.hour : 12;
+  const hello = hour < 5 ? 'Up late?' : hour < 12 ? 'Good morning!' : hour < 18 ? 'Hi there!' : 'Good evening!';
+  if (state.error) return { hello: 'Hmm…', line: 'I could not read your accounts just now. The menu has the details.', mood: 'worried' };
+  if (state.paused) return { hello: 'Zzz…', line: 'I am paused, so I will not tidy anything up. You can wake me from the menu.', mood: 'sleepy' };
+  if (state.attention) return { hello: 'Welcome back!', line: 'Something from last time needs a quick look. You will find it in the menu.', mood: 'worried' };
+  if (!state.onboarded) return { hello: 'Hi, I’m Senti!', line: 'I help you sign out of websites and tidy up what they leave behind. Let’s take a look together.', mood: 'happy' };
+  const n = Number.isInteger(state.confirmed) && state.confirmed > 0 ? state.confirmed : 0;
+  if (n) return { hello, line: `I’ve seen you sign in to ${n} ${n === 1 ? 'account' : 'accounts'} here. I can help you sign out when you’re done.`, mood: 'cute' };
+  return { hello, line: 'I’m keeping watch. Nothing needs tidying right now.', mood: 'cute' };
+}

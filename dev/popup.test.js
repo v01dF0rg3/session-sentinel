@@ -56,6 +56,9 @@ async function fixture(query = '') {
   };
   const view = (name) => get(`tab-${name}`).click();
   const category = (name) => doc.querySelector(`[data-category="${name}"]`).click();
+  // Every popup opens on the greeting. Tests of the menu step past it the way a person
+  // does; ?greeting=stay keeps it for the tests about the greeting itself.
+  if (!query.includes('greeting=stay') && doc.body.dataset.greeting === 'true') get('greeting-open').click();
   return { doc, get, api, button, runs, pages, scroller, visible, view, category };
 }
 
@@ -298,6 +301,30 @@ try {
   check(/^Cleared \d+ sites in this browser$/.test(fresh.get('status-text').textContent) && /Recovery help/.test(fresh.get('status-detail').textContent), 'The finished clear names the recovery steps as the next step');
   fresh.view('activity');
   check(/^What happened on each site \(\d+\)$/.test(fresh.get('run-evidence-title').textContent), 'A clean run labels the per-site list instead of repeating the summary');
+
+  // The greeting: a friend first, controls one click away, and the worried path direct.
+  frame.style.height = '484px';
+  const hello = await fixture('?greeting=stay');
+  const greet = hello.get('greeting');
+  check(hello.doc.body.dataset.greeting === 'true' && hello.visible(hello.get('greeting-open')) && hello.visible(hello.get('greeting-worried')) && !hello.visible(hello.get('logout-all')) && !hello.visible(hello.get('tab-home')),
+    'The popup opens on the greeting, with no account controls showing yet');
+  check(greet.scrollHeight <= greet.clientHeight + 1 && hello.visible(hello.get('greeting-line')), `The greeting fits the 484px popup without scrolling (${greet.scrollHeight}/${greet.clientHeight}px)`);
+  check(hello.get('greeting-line').textContent.length > 20 && !/signed (you )?out|revoked|safe now/i.test(greet.textContent), 'The greeting says something real and claims no outcome');
+  check(hello.runs().length === 0, 'Opening the popup starts nothing');
+  hello.get('greeting-open').click();
+  check(hello.doc.body.dataset.greeting === 'false' && hello.visible(hello.get('logout-all')) && hello.doc.activeElement === hello.get('tab-home') && hello.runs().length === 0,
+    'Open the menu shows Home, puts focus on it, and starts nothing');
+  const worried = await fixture('?greeting=stay');
+  worried.get('greeting-worried').click();
+  check(worried.get('emergency-dialog').open && worried.doc.body.dataset.greeting === 'false' && worried.runs().length === 0, 'The worried link opens the compromise steps directly and starts nothing');
+  worried.get('emergency-cancel').click();
+  check(worried.visible(worried.get('open-emergency')), 'Cancelling the compromise steps leaves the menu, with the compromise entry, in view');
+  const buddy = await fixture('?greeting=stay');
+  buddy.get('greeting-buddy').click();
+  check(buddy.doc.body.dataset.greeting === 'false' && buddy.runs().length === 0, 'Clicking the buddy also opens the menu');
+  const running = await fixture('?run=active&greeting=stay');
+  check(running.doc.body.dataset.greeting === 'false' && running.visible(running.get('status')), 'A cleanup already running skips the greeting so its progress is never hidden');
+  frame.style.height = '560px';
 
   // The default fixture's last run has a failed site. Its name must be readable without
   // expanding anything: "1 needs attention" alone gives a person nothing to act on.

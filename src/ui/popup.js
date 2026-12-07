@@ -8,7 +8,7 @@ import { compromiseAdviceFor } from '../core/session-pages.js';
 import { atLeast } from '../core/risk.js';
 import { groupByTier } from '../core/relevance.js';
 import { createSignoutPrompt } from './signout-prompt.js';
-import { accountGroups, automationState, compactResult, progressDetail, runProgress, createPopupTabs } from './popup-view.js';
+import { accountGroups, automationState, compactResult, greetingCopy, progressDetail, runProgress, createPopupTabs } from './popup-view.js';
 
 /** @type {any} */
 let overview = null;
@@ -145,6 +145,7 @@ function showOverviewError(message) {
   el.navAccountCount.textContent = '—';
   el.enabledLabel.textContent = 'Automation unknown';
   el.toggleEnabled.disabled = true;
+  renderGreeting(false, 0, true);
 }
 
 function render() {
@@ -223,6 +224,7 @@ function render() {
   el.activityPreviewText.textContent = `${crashTrail && !overview.runInProgress ? 'Cleanup interrupted' : result.title} ↗`;
   el.activityPreview.dataset.attention = String(attention);
   el.activityDot.hidden = !attention && !overview.runInProgress && !actionInProgress;
+  renderGreeting(attention, groups.confirmed.length);
   document.getElementById('tab-activity').setAttribute('aria-label', attention ? 'Activity, needs attention' : 'Activity');
   if (displayedReport) {
     const when = new Date(displayedReport.finishedAt ?? displayedReport.startedAt);
@@ -825,4 +827,53 @@ sentinel?.addEventListener('click', () => {
   void sentinel.getBoundingClientRect();
   sentinel.classList.add('is-giggling');
   setTimeout(() => sentinel.classList.remove('is-giggling'), 1300);
+});
+
+/*
+ * The greeting. Someone new to computers who clicks the toolbar icon meets a friendly face
+ * and one sentence, not a wall of account controls. The menu is one click away (the big
+ * button, or the buddy itself), and the worried link goes straight to the compromise steps.
+ * A cleanup that is already running skips the greeting so its progress is never hidden.
+ */
+const greetingArt = document.querySelector('.greeting-buddy-art');
+const greetingHello = document.getElementById('greeting-hello');
+const greetingLine = document.getElementById('greeting-line');
+
+/**
+ * @param {boolean} attention
+ * @param {number} confirmed
+ * @param {boolean} [error]
+ */
+function renderGreeting(attention, confirmed, error = false) {
+  if (document.body.dataset.greeting !== 'true') return;
+  if (!error && (overview?.runInProgress || actionInProgress)) {
+    closeGreeting(false);
+    return;
+  }
+  const copy = greetingCopy({
+    error,
+    paused: overview?.settings?.enabled === false,
+    onboarded: overview?.settings?.onboarded === true,
+    attention,
+    confirmed,
+    hour: new Date().getHours()
+  });
+  greetingHello.textContent = copy.hello;
+  greetingLine.textContent = copy.line;
+  greetingArt?.classList.remove('is-happy', 'is-sleepy', 'is-worried');
+  if (copy.mood !== 'cute') greetingArt?.classList.add(`is-${copy.mood}`);
+}
+
+/** @param {boolean} focusMenu */
+function closeGreeting(focusMenu) {
+  if (document.body.dataset.greeting !== 'true') return;
+  document.body.dataset.greeting = 'false';
+  tabs.select(document.body.dataset.view, focusMenu);
+}
+
+document.getElementById('greeting-open')?.addEventListener('click', () => closeGreeting(true));
+document.getElementById('greeting-buddy')?.addEventListener('click', () => closeGreeting(true));
+document.getElementById('greeting-worried')?.addEventListener('click', () => {
+  closeGreeting(false);
+  openEmergency();
 });

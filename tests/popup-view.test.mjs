@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accountGroups, automationState, compactResult, progressDetail, runProgress } from '../src/ui/popup-view.js';
+import { accountGroups, automationState, compactResult, greetingCopy, progressDetail, runProgress } from '../src/ui/popup-view.js';
 
 test('missing account evidence never promotes cookie sites to Confirmed', () => {
   const sites = [{ domain: 'visitor.example' }];
@@ -123,4 +123,23 @@ test('the progress line names the surface the person is actually on', () => {
   // describes a window they cannot see.
   assert.match(progressDetail({ done: 1, total: 2 }), /close this popup/);
   assert.match(progressDetail({ done: 1, total: 2 }, 'page'), /close this page/);
+});
+
+test('the greeting is friendly but claims no more than the evidence', () => {
+  const ready = greetingCopy({ onboarded: true, confirmed: 3, hour: 9 });
+  assert.equal(ready.hello, 'Good morning!');
+  assert.match(ready.line, /3 accounts/);
+  assert.equal(greetingCopy({ onboarded: true, confirmed: 1, hour: 20 }).hello, 'Good evening!');
+  assert.match(greetingCopy({ onboarded: true, confirmed: 1 }).line, /1 account here/);
+  assert.match(greetingCopy({ onboarded: true, confirmed: 0 }).line, /Nothing needs tidying/);
+  assert.equal(greetingCopy({ onboarded: false, confirmed: 9 }).mood, 'happy');
+  assert.equal(greetingCopy({ onboarded: true, paused: true, confirmed: 4 }).mood, 'sleepy');
+  assert.equal(greetingCopy({ onboarded: true, attention: true, confirmed: 4 }).mood, 'worried');
+  assert.equal(greetingCopy({ error: true, paused: true }).hello, 'Hmm…');
+  // Bad input falls back safely rather than printing NaN or undefined.
+  assert.match(greetingCopy({ onboarded: true, confirmed: Number.NaN, hour: Number.NaN }).line, /Nothing needs tidying/);
+  for (const state of [{}, { onboarded: true, confirmed: 5 }, { attention: true }, { paused: true }, { error: true }]) {
+    const { hello, line } = greetingCopy(state);
+    assert.doesNotMatch(`${hello} ${line}`, /signed (you )?out|revoked|safe now|protected/i, 'the greeting never claims an outcome');
+  }
 });

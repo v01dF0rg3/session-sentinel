@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.40.0 — 6 December 2026
+
+### Meet Senti: a greeting before the menu
+
+Clicking the toolbar icon used to open straight into account controls, which is a lot to
+meet if you are new to computers. The popup now opens on **Senti**, the buddy, with one
+sentence about what is going on and one obvious button:
+
+- "Good morning! I've seen you sign in to 5 accounts here. I can help you sign out when
+  you're done." The count is confirmed accounts only, and the greeting never says anything
+  was signed out or made safe.
+- The line and Senti's face follow the state: a happy hello on a fresh install, asleep
+  when cleanup is paused, worried when something from last time needs a look.
+- **Open the menu** (or clicking Senti) shows the full popup, with focus on Home.
+- **Worried someone got into your accounts?** goes straight to the compromise steps.
+- A cleanup already running skips the greeting, so its progress is never hidden.
+
+### A buddy with more character
+
+Senti was redrawn: cat ears with pink insides, big sparkly eyes, a `:3` mouth, a little
+cape, a gold keyhole badge, stubby arms and feet, and soft shading. New idle life: it
+glances around, twitches an ear, waves now and then, and its cape never quite stops
+moving. Fierce mode flattens the ears, turns the eye glints red and shakes both fists.
+
+Nine new popup checks cover the greeting: nothing shows or starts before you choose,
+it fits without scrolling, it claims no outcome, and each way out lands in the right place.
+
 ## 0.39.0 — 6 December 2026
 
 ### A softer look, and a small friend

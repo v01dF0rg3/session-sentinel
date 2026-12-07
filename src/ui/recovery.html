@@ -1,99 +1,109 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Session Sentinel — recovery</title>
-    <link rel="stylesheet" href="ui.css" />
-  </head>
-  <body class="options recovery">
-    <header class="welcome-head">
-      <svg class="mascot mascot-lg is-determined" viewBox="0 0 64 56" width="64" height="56" aria-hidden="true" focusable="false">
-        <ellipse class="mascot-shadow" cx="31" cy="52.5" rx="14" ry="2.4" />
-        <g class="mascot-steam"><circle cx="16" cy="13" r="2.2" /><circle cx="46.5" cy="11" r="1.8" /></g>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Session Sentinel — recovery</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="options recovery">
+    <header class="welcome-head">
+      <svg class="mascot mascot-lg is-determined" viewBox="0 0 72 64" width="64" height="57" aria-hidden="true" focusable="false">
+        <defs><radialGradient id="r1-skin" gradientUnits="userSpaceOnUse" cx="30" cy="18" r="38"><stop offset="0" class="mascot-hi" /><stop offset="1" class="mascot-lo" /></radialGradient></defs>
+        <ellipse class="mascot-shadow" cx="36" cy="60.6" rx="16" ry="2.6" />
+        <g class="mascot-steam"><circle cx="16" cy="16" r="2.3" /><circle cx="58" cy="9" r="1.9" /></g>
         <g class="mascot-bob">
-          <path class="mascot-antenna" d="M31 11V6" />
-          <circle class="mascot-beacon" cx="31" cy="4.6" r="2.8" />
-          <rect class="mascot-body" x="15" y="10" width="32" height="40" rx="16" />
-          <ellipse class="mascot-shine" cx="21.5" cy="18" rx="2.4" ry="4" />
-          <ellipse class="mascot-belly" cx="31" cy="41" rx="10" ry="6.5" />
-          <g class="mascot-eyes"><ellipse cx="25.5" cy="26" rx="2.3" ry="3" /><ellipse cx="36.5" cy="26" rx="2.3" ry="3" /></g>
-          <path class="mascot-happy-eyes" d="M23 27q2.5-3.2 5 0M34 27q2.5-3.2 5 0" />
-          <path class="mascot-lids" d="M21.5 19H29.8V26.4L21.5 22.8zM40.5 19H32.2V26.4L40.5 22.8z" />
-          <path class="mascot-brows" d="M21.3 22.2L30 26.1M40.7 22.2L32 26.1" />
-          <circle class="mascot-cheek" cx="21" cy="32" r="2.5" /><circle class="mascot-cheek" cx="41" cy="32" r="2.5" />
-          <path class="mascot-smile" d="M28.5 32q2.5 2.6 5 0" />
-          <g class="mascot-grin"><path class="mascot-grin-mouth" d="M25.3 31.2q5.7 5.8 11.4 0z" /><path class="mascot-fangs" d="M27.4 31.6l1.1 2 1.1-1.8zM32.4 31.8l1.1 1.8 1.1-2z" /></g>
-          <path class="mascot-vein" d="M38.6 13q2 .3 2.2-1.8M43.6 13q-2 .3-2.2-1.8M38.6 16q2-.3 2.2 1.8M43.6 16q-2-.3-2.2 1.8" />
-          <g class="mascot-broom">
-            <path class="mascot-broom-handle" d="M53.5 17L49 44" />
-            <path class="mascot-broom-head" d="M45.5 43.5h7l2.5 7.5h-12z" />
-            <path class="mascot-broom-bristles" d="M47 46.5v4M49.3 46.5v4.5M51.6 46.5v4" /><path class="mascot-arm" d="M44.5 35.5q3.5-1 6-2.6" /><circle class="mascot-hand" cx="50.9" cy="32.6" r="2.3" />
-          </g>
+          <path class="mascot-cape" d="M25 27C19 38 15 50 17 57.5Q36 61.5 55 57.5C57 50 53 38 47 27Z" />
+          <ellipse class="mascot-foot" cx="29.5" cy="57" rx="4.6" ry="2.8" /><ellipse class="mascot-foot" cx="42.5" cy="57" rx="4.6" ry="2.8" />
+          <path class="mascot-antenna" d="M36 11V5.5" />
+          <circle class="mascot-beacon" cx="36" cy="4.2" r="2.8" />
+          <g class="mascot-ear mascot-ear-l"><path d="M22.5 20.5L21.5 8.5L31.5 14.5Z" fill="url(#r1-skin)" class="mascot-ear-out" /><path class="mascot-ear-in" d="M24.3 16.6L23.9 11.7L28.4 14.3Z" /></g>
+          <g class="mascot-ear mascot-ear-r"><path d="M49.5 20.5L50.5 8.5L40.5 14.5Z" fill="url(#r1-skin)" class="mascot-ear-out" /><path class="mascot-ear-in" d="M47.7 16.6L48.1 11.7L43.6 14.3Z" /></g>
+          <rect class="mascot-body" x="20" y="11" width="32" height="46" rx="16" fill="url(#r1-skin)" />
+          <ellipse class="mascot-arm mascot-arm-l" cx="18.8" cy="39" rx="3.2" ry="5" fill="url(#r1-skin)" />
+          <ellipse class="mascot-arm mascot-arm-r" cx="53.2" cy="39" rx="3.2" ry="5" fill="url(#r1-skin)" />
+          <ellipse class="mascot-shine" cx="26.5" cy="19.5" rx="2.4" ry="4" />
+          <ellipse class="mascot-belly" cx="36" cy="46" rx="10" ry="7.5" />
+          <path class="mascot-badge" d="M36 40.4l4.6 1.6v3.1c0 2.8-2 4.5-4.6 5.4-2.6-.9-4.6-2.6-4.6-5.4v-3.1z" />
+          <path class="mascot-keyhole" d="M36 43.4a1.1 1.1 0 0 0-.55 2.05l-.35 1.9h1.8l-.35-1.9A1.1 1.1 0 0 0 36 43.4z" />
+          <g class="mascot-look"><g class="mascot-eyes">
+            <ellipse cx="30" cy="28" rx="3.2" ry="4" /><ellipse cx="42" cy="28" rx="3.2" ry="4" />
+            <circle class="mascot-glint" cx="31.1" cy="26.3" r="1.3" /><circle class="mascot-glint" cx="43.1" cy="26.3" r="1.3" />
+            <circle class="mascot-glint" cx="29" cy="30.1" r=".6" /><circle class="mascot-glint" cx="41" cy="30.1" r=".6" />
+          </g></g>
+          <path class="mascot-happy-eyes" d="M27 29.5q3-3.8 6 0M39 29.5q3-3.8 6 0" />
+          <path class="mascot-sleep-eyes" d="M27 29q3 2.4 6 0M39 29q3 2.4 6 0" />
+          <path class="mascot-lids" d="M25.6 21H34.4V29.2L25.6 25.2ZM46.4 21H37.6V29.2L46.4 25.2Z" fill="url(#r1-skin)" />
+          <path class="mascot-brows" d="M25.4 24.6L34.6 28.8M46.6 24.6L37.4 28.8" />
+          <path class="mascot-worry" d="M26.6 22.8L33.2 21M45.4 22.8L38.8 21" />
+          <circle class="mascot-cheek" cx="25" cy="34" r="2.6" /><circle class="mascot-cheek" cx="47" cy="34" r="2.6" />
+          <path class="mascot-smile" d="M33 33.6q1.5 1.9 3 0q1.5 1.9 3 0" />
+          <g class="mascot-grin"><path class="mascot-grin-mouth" d="M29.5 33q6.5 6.6 13 0z" /><path class="mascot-fangs" d="M31.7 33.4l1.2 2.1 1.2-1.9zM37.9 33.6l1.2 1.9 1.2-2.1z" /></g>
+          <path class="mascot-vein" d="M54.6 15q2 .3 2.2-1.8M59.6 15q-2 .3-2.2-1.8M54.6 18q2-.3 2.2 1.8M59.6 18q-2-.3-2.2 1.8" />
         </g>
-        <g class="mascot-hearts"><path d="M50 10.5c-1.4-2.4-4.4-1-3 1.6l3 3 3-3c1.4-2.6-1.6-4-3-1.6z" /><path d="M12 15c-1-1.8-3.3-.8-2.3 1.2l2.3 2.3 2.3-2.3c1-2-1.3-3-2.3-1.2z" /></g>
-        <path class="spark art-spark" d="M57.5 6v6m-3-3h6" />
-        <path class="spark" d="M7 17v5m-2.5-2.5h5" />
-        <circle class="spark-dot" cx="6.5" cy="40" r="1.6" />
-      </svg>
-      <div>
-        <h1 style="font-size:22px">Account recovery checklist</h1>
-        <p class="muted">Review the highest-impact accounts first, then work down the list.</p>
-      </div>
-    </header>
-
-    <section class="card recovery-handoff" aria-labelledby="handoff-heading">
-      <h2 id="handoff-heading">Continue on a trusted device</h2>
-      <p>If malware may be on this computer, use another trusted phone or computer for
-        recovery. Do not enter new passwords or view or generate backup codes on this device.</p>
-      <div class="handoff-actions">
-        <button id="print-plan-button" class="primary" type="button" disabled>Print / Save PDF</button>
-        <button id="save-plan-button" class="ghost" type="button" disabled>Save text file</button>
-      </div>
-      <p class="muted" id="handoff-detail">Preparing a plan with all confirmed accounts, at every risk level.</p>
-      <p class="muted">Keep the plan private. You can read a printout or photograph it with your phone.
-        A password change does not guarantee every session is closed.</p>
-      <p id="export-status" role="status" aria-live="polite"></p>
-    </section>
-
-    <div id="recovery-essentials"></div>
-    <noscript>Recovery guidance needs JavaScript. Use a trusted device to review your main email,
-      sign-in accounts, password manager, banking, work, social and gaming accounts.</noscript>
-
-    <h2 class="recovery-list-heading">Accounts found in this browser</h2>
-    <p class="muted recovery-list-note">Where a site has no direct link below, open it and look in its account
-      or security settings for Devices, Sessions, Login activity, or Sign out everywhere.</p>
-    <p id="load-status" class="muted" role="status" aria-live="polite">Loading the account list…</p>
-    <button id="retry" class="ghost small" type="button" hidden>Try again</button>
-
-    <section class="card">
-      <div class="row" style="padding-top:0">
-        <div class="row-text">
-          <h3 id="progress-headline">Progress</h3>
-          <p id="progress-detail"></p>
-        </div>
-        <div class="row-control">
-          <select id="scope" aria-label="Account risk level" disabled>
-            <option value="critical">critical accounts only</option>
-            <option value="high">critical and high risk</option>
-            <option value="medium">down to medium risk</option>
-            <option value="low">all detected sites and candidates</option>
-          </select>
-          <button id="reset" class="ghost small" type="button" title="Clear the ticks and start over" disabled>Start over</button>
-        </div>
-      </div>
-      <div class="progress-track" aria-hidden="true"><div id="progress-bar" class="progress-fill"></div></div>
-    </section>
-
-    <div id="groups"></div>
-
-    <p class="muted" id="empty" hidden>
-      No accounts at this risk level were found. Use the essential checklist above and
-      include accounts you use in other browsers or apps. You can also widen the risk level.
-    </p>
-
-    <div id="print-plan" class="print-only"></div>
-
-    <script type="module" src="recovery.js"></script>
-  </body>
-</html>
+        <g class="mascot-hearts"><path d="M62 13c-1.4-2.4-4.4-1-3 1.6l3 3 3-3c1.4-2.6-1.6-4-3-1.6z" /><path d="M11 19c-1-1.8-3.3-.8-2.3 1.2l2.3 2.3 2.3-2.3c1-2-1.3-3-2.3-1.2z" /></g>
+        <path class="spark art-spark" d="M66 6v6m-3-3h6" />
+        <path class="spark" d="M7 23v5m-2.5-2.5h5" />
+        <circle class="spark-dot" cx="7" cy="47" r="1.6" />
+      </svg>
+      <div>
+        <h1 style="font-size:22px">Account recovery checklist</h1>
+        <p class="muted">Review the highest-impact accounts first, then work down the list.</p>
+      </div>
+    </header>
+
+    <section class="card recovery-handoff" aria-labelledby="handoff-heading">
+      <h2 id="handoff-heading">Continue on a trusted device</h2>
+      <p>If malware may be on this computer, use another trusted phone or computer for
+        recovery. Do not enter new passwords or view or generate backup codes on this device.</p>
+      <div class="handoff-actions">
+        <button id="print-plan-button" class="primary" type="button" disabled>Print / Save PDF</button>
+        <button id="save-plan-button" class="ghost" type="button" disabled>Save text file</button>
+      </div>
+      <p class="muted" id="handoff-detail">Preparing a plan with all confirmed accounts, at every risk level.</p>
+      <p class="muted">Keep the plan private. You can read a printout or photograph it with your phone.
+        A password change does not guarantee every session is closed.</p>
+      <p id="export-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="recovery-essentials"></div>
+    <noscript>Recovery guidance needs JavaScript. Use a trusted device to review your main email,
+      sign-in accounts, password manager, banking, work, social and gaming accounts.</noscript>
+
+    <h2 class="recovery-list-heading">Accounts found in this browser</h2>
+    <p class="muted recovery-list-note">Where a site has no direct link below, open it and look in its account
+      or security settings for Devices, Sessions, Login activity, or Sign out everywhere.</p>
+    <p id="load-status" class="muted" role="status" aria-live="polite">Loading the account list…</p>
+    <button id="retry" class="ghost small" type="button" hidden>Try again</button>
+
+    <section class="card">
+      <div class="row" style="padding-top:0">
+        <div class="row-text">
+          <h3 id="progress-headline">Progress</h3>
+          <p id="progress-detail"></p>
+        </div>
+        <div class="row-control">
+          <select id="scope" aria-label="Account risk level" disabled>
+            <option value="critical">critical accounts only</option>
+            <option value="high">critical and high risk</option>
+            <option value="medium">down to medium risk</option>
+            <option value="low">all detected sites and candidates</option>
+          </select>
+          <button id="reset" class="ghost small" type="button" title="Clear the ticks and start over" disabled>Start over</button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progress-bar" class="progress-fill"></div></div>
+    </section>
+
+    <div id="groups"></div>
+
+    <p class="muted" id="empty" hidden>
+      No accounts at this risk level were found. Use the essential checklist above and
+      include accounts you use in other browsers or apps. You can also widen the risk level.
+    </p>
+
+    <div id="print-plan" class="print-only"></div>
+
+    <script type="module" src="recovery.js"></script>
+  </body>
+</html>
