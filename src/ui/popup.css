@@ -213,12 +213,13 @@ body.popup[data-greeting="true"] { position: relative; }
 body.popup[data-greeting="true"] .greeting { position: static; display: flex; flex-direction: column; align-items: center; flex: 1; min-height: 0; text-align: center; }
 .popup .header { position: relative; z-index: 2; }
 
-/* The sky: a soft wash of colour, stars in the evening and drifting motes in the day. */
-.pet-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  background:
-    radial-gradient(260px 220px at 50% 56%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(420px 260px at 15% -10%, color-mix(in srgb, var(--cape) 14%, transparent), transparent 70%),
-    radial-gradient(420px 260px at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); }
+/* Chrome always paints a popup as an opaque window, so true transparency is impossible.
+   The pet view gets as close as it can: no header (Settings is one of the bubbles), no
+   tinted panel, and a window that shrinks to fit Senti. Senti floats on the plain page
+   colour with only its own glow and a few stars around it. Menus return to full size. */
+body.popup[data-greeting="true"] { height: auto; padding-top: 10px; }
+body.popup[data-greeting="true"] > .header { display: none; }
+.pet-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .greeting > :not(.pet-sky) { position: relative; z-index: 1; }
 .pet-sky .star { position: absolute; width: 7px; height: 7px; background: var(--spark); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: star-twinkle 3.2s ease-in-out infinite; }
 .pet-sky .mote { position: absolute; bottom: -10px; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 45%, transparent); opacity: 0; animation: mote-rise 11s linear infinite; }
@@ -232,16 +233,16 @@ body.popup[data-greeting="true"] .greeting { position: static; display: flex; fl
 .mote:nth-child(13) { left: 86%; animation-delay: -9s; width: 4px; height: 4px; } .mote:nth-child(14) { left: 42%; animation-delay: -5.5s; width: 3px; height: 3px; }
 
 /* The speech bubble. Its text changes as you point at things, with a quick soft swap. */
-.speech { max-width: 312px; min-height: 66px; padding: 10px 16px 11px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-soft); backdrop-filter: blur(6px); animation: bubble-pop .5s cubic-bezier(.3,1.5,.5,1) .3s both; transform-origin: 50% 100%; }
+.speech { max-width: 312px; min-height: 66px; padding: 10px 16px 11px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-soft); animation: bubble-pop .5s cubic-bezier(.3,1.5,.5,1) .3s backwards; transform-origin: 50% 100%; }
 .speech::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; margin-left: -6px; background: inherit; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: rotate(45deg); }
-.speech.is-swapping :is(#greeting-hello, #greeting-line) { animation: speech-swap .22s ease-out; }
 #greeting-hello { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--text); letter-spacing: -.2px; line-height: 1.25; }
 #greeting-line { margin-top: 3px; font-size: 12.5px; line-height: 1.42; color: var(--text-muted); }
 .pet-confirm { display: flex; justify-content: center; gap: 8px; margin-top: 9px; }
+.speech.is-swapping :is(#greeting-hello, #greeting-line) { animation: speech-swap .22s ease-out; }
 .pet-confirm:not([hidden]) { animation: speech-swap .22s ease-out; }
 
 /* The stage: a glow, a cushion, Senti, and the ring of bubbles around it. */
-.pet-zone { width: 332px; height: 262px; margin-top: 8px; flex-shrink: 0; }
+.pet-zone { width: 332px; height: 262px; margin-top: 6px; flex-shrink: 0; }
 .pet-zone > * { position: absolute; left: 50%; top: 50%; }
 .pet-glow { width: 210px; height: 210px; margin: -112px 0 0 -105px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 45%, transparent 68%); animation: glow-breathe 4.2s ease-in-out infinite; }
 .pet-zone[data-open="true"] .pet-glow { animation: glow-burst .5s ease-out, glow-breathe 4.2s ease-in-out .5s infinite; }
@@ -258,9 +259,11 @@ body.popup[data-greeting="true"] .greeting { position: static; display: flex; fl
 
 /* The ring. Bubbles start tucked behind Senti and spring out one after another. */
 .pet-ring { width: 0; height: 0; z-index: 3; }
-/* A faint orbit the bubbles sit on, turning slowly while the ring is open. */
-.pet-zone::before { content: ''; position: absolute; left: 50%; top: 50%; width: 270px; height: 196px; margin: -86px 0 0 -135px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--accent) 30%, transparent); opacity: 0; transform: scale(.6) rotate(0); transition: opacity .3s ease, transform .5s cubic-bezier(.3,1.4,.5,1); pointer-events: none; }
-.pet-zone[data-open="true"]::before { opacity: 1; transform: scale(1) rotate(0); animation: orbit-turn 40s linear .5s infinite; }
+/* A faint orbit the bubbles sit on. The oval holds still and its dashes drift around it. */
+.pet-orbit { position: absolute; left: 50%; top: 50%; width: 276px; height: 200px; margin: -88px 0 0 -138px; overflow: visible; opacity: 0; transform: scale(.6); transition: opacity .3s ease, transform .5s cubic-bezier(.3,1.4,.5,1); pointer-events: none; }
+.pet-orbit ellipse { fill: none; stroke: color-mix(in srgb, var(--accent) 32%, transparent); stroke-width: 1.5; stroke-dasharray: 4 7; stroke-linecap: round; }
+.pet-zone[data-open="true"] .pet-orbit { opacity: 1; transform: scale(1); }
+.pet-zone[data-open="true"] .pet-orbit ellipse { animation: orbit-flow 6s linear infinite; }
 .pet-zone[data-open="true"] .greeting-buddy-art { transform: scale(1.04); }
 .greeting-buddy-art { transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
 .pet-tab { --tab: var(--accent); position: absolute; left: -36px; top: -25px; width: 72px; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; color: var(--text);
@@ -291,11 +294,16 @@ body.popup[data-greeting="true"] .greeting { position: static; display: flex; fl
 .pet-tab:is(:hover, :focus-visible) .pet-tab-label { color: var(--surface); background: var(--tab); }
 .pet-tab:focus-visible { outline: none; }
 .pet-tab:active .pet-tab-icon { transform: scale(.94); }
-.pet-tab[data-unavailable="true"] .pet-tab-icon { filter: grayscale(.8); opacity: .6; }
+/* Unavailable (nothing confirmed, or paused): muted, and it does not light up on hover.
+   Senti's speech bubble says why instead. */
+.pet-tab[data-unavailable="true"] { --tab: var(--text-muted); }
+.pet-tab[data-unavailable="true"] .pet-tab-icon { opacity: .7; }
+.pet-tab[data-unavailable="true"]:is(:hover, :focus-visible) .pet-tab-icon { transform: translateY(-1px) scale(1.05); color: var(--tab); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--surface) 92%, #fff), color-mix(in srgb, var(--tab) 24%, var(--surface))); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tab) 12%, transparent); }
+.pet-tab[data-unavailable="true"]:is(:hover, :focus-visible) .pet-tab-label { color: var(--text); background: color-mix(in srgb, var(--surface) 88%, transparent); }
 .pet-badge { position: absolute; top: -5px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px; font-size: 10px; font-weight: 750; color: var(--surface); background: var(--tab); border: 2px solid var(--bg); }
 .pet-dot { position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--amber); border: 2px solid var(--bg); animation: dot-ping 1.8s ease-out infinite; }
 
-.pet-hint { display: flex; align-items: center; gap: 6px; margin-top: auto; font-size: 11.5px; color: var(--text-muted); }
+.pet-hint { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 11.5px; color: var(--text-muted); }
 .pet-hint svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; animation: hint-point 1.6s ease-in-out infinite; }
 .pet-hint .hint-open, .greeting:has(.pet-zone[data-open="true"]) .pet-hint .hint-closed { display: none; }
 .greeting:has(.pet-zone[data-open="true"]) .pet-hint .hint-open { display: inline; }
@@ -320,5 +328,5 @@ body.popup[data-greeting="false"] :is(.popup-nav, .popup-content) { animation: m
 @keyframes mote-rise { 0% { opacity: 0; translate: 0 0; } 15% { opacity: .8; } 85% { opacity: .5; } 100% { opacity: 0; translate: 14px -480px; } }
 @keyframes dot-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--amber) 60%, transparent); } 80%, 100% { box-shadow: 0 0 0 7px transparent; } }
 @keyframes hint-point { 50% { transform: translate(-2px, -2px); } }
-@keyframes orbit-turn { to { transform: scale(1) rotate(360deg); } }
+@keyframes orbit-flow { to { stroke-dashoffset: -110; } }
 @keyframes menu-in { from { opacity: 0; } to { opacity: 1; } }

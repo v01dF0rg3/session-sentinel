@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.41.1 — 6 December 2026
+
+### Senti floats on its own
+
+Chrome always paints an extension popup as an opaque window, so a truly transparent
+background is not possible; the only way round it would be drawing on every web page,
+which needs access to all sites and is not worth it for a security tool. Instead the pet
+view now gets as close as Chrome allows: no header (Settings is one of the bubbles), no
+tinted panel, and a window that shrinks to fit Senti (425px instead of 484px). Senti
+floats on the plain page colour with only its glow and a few stars. Opening a menu brings
+the header and full size back.
+
+Also: the dashed orbit no longer spins (an oval turning on the spot looked wrong); it
+stays still and its dashes drift around it. An unavailable Sign out bubble stays muted on
+hover instead of lighting up, and Senti explains why.
+
+Checked in a real Chrome for Testing window with real mouse input, in light and dark:
+the ring opens on hover and closes on leaving, each bubble springs up and Senti narrates
+it, the eyes follow the pointer, and Open the full menu restores the 484px menu.
+
 ## 0.41.0 — 6 December 2026
 
 ### The popup is Senti's home
