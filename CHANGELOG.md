@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.41.3 — 6 December 2026
+
+### Senti's bubbles open what they say again
+
+Clicking a bubble (Accounts, Activity, Settings and the rest) only sent it back under
+Senti and did nothing. A general "press down 1px" style for popup buttons replaced the
+transform that places each bubble on the ring, so pressing a bubble snapped it back to
+the centre, the release landed on empty space, and the browser never counted a click.
+Bubbles are now left out of that style, which also restores their staggered tuck-away
+when the ring closes. The page fixtures missed this because they click from code and
+never hold a button down, so the installed-extension checks now press the Accounts,
+Activity and Settings bubbles with real mouse input in Chrome for Testing.
+
 ## 0.41.2 — 6 December 2026
 
 ### The window no longer jumps while you point at bubbles

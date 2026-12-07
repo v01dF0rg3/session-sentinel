@@ -236,6 +236,42 @@ async function run() {
     check(home.disabled && /^0 confirmed accounts · \d+ candidates?$/.test(home.scope) && home.entry,
       'On a fresh install the account button is disabled, candidates are counted, and the compromise path is offered', home);
 
+    // --- Senti's bubbles, pressed with a real mouse -----------------------------------------
+    // The page fixtures call .click(), which never holds a button down, so only real input
+    // catches a press style that moves a bubble out from under the pointer before release.
+    const centre = (selector) => evaluate(cdp, popup, `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    const mouse = (type, [x, y]) => cdp.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }, popup);
+    // Each press starts from a freshly opened popup, as it does for a person.
+    const pressBubble = async (id) => {
+      await evaluate(cdp, popup, `location.reload()`).catch(() => {});
+      await until(() => evaluate(cdp, popup, `document.readyState === 'complete' && document.body.dataset.greeting === 'true' && !/look around/.test(document.getElementById('greeting-line').textContent)`), 'the popup to reopen on Senti');
+      await mouse('mouseMoved', [2, 2]);
+      const buddy = await centre('#greeting-buddy');
+      await mouse('mouseMoved', buddy);
+      // Wait for the bubble to settle on the ring, well away from Senti.
+      let at = buddy;
+      await until(async () => {
+        const before = await centre(`#${id} .pet-tab-icon`);
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        at = await centre(`#${id} .pet-tab-icon`);
+        return Math.hypot(at[0] - buddy[0], at[1] - buddy[1]) > 90 && Math.hypot(at[0] - before[0], at[1] - before[1]) < 0.5;
+      }, `the ${id} bubble to spring out onto the ring`);
+      await mouse('mouseMoved', at);
+      await mouse('mousePressed', at);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      await mouse('mouseReleased', at);
+    };
+    for (const [id, view] of [['pet-accounts', 'accounts'], ['pet-activity', 'activity']]) {
+      await pressBubble(id);
+      const opened = await until(() => evaluate(cdp, popup, `document.body.dataset.greeting === 'false' ? document.body.dataset.view : null`), `the ${view} bubble to open its tab`, 4000).catch(() => null);
+      check(opened === view, `Pressing the ${view} bubble with a real mouse opens the ${view} tab`, opened);
+    }
+    await pressBubble('pet-settings');
+    const optionsTab = await until(async () => (await cdp.send('Target.getTargets')).targetInfos
+      .find((target) => target.type === 'page' && target.url.startsWith(`chrome-extension://${extensionId}/src/ui/options.html`)), 'the settings page to open', 4000).catch(() => null);
+    check(!!optionsTab, 'Pressing the Settings bubble with a real mouse opens the settings page', optionsTab?.url ?? null);
+    if (optionsTab) await cdp.send('Target.closeTarget', { targetId: optionsTab.targetId }).catch(() => {});
+
     // --- Keep is honoured, set the way a person sets it ------------------------------------
     const unticked = await evaluate(cdp, welcome, `(() => {
       const box = document.querySelector('label[title="Untick to stay signed in to discord.com"] input');

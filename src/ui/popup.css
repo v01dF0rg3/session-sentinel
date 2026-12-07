@@ -20,8 +20,12 @@ body.popup[data-view="accounts"], body.popup[data-view="activity"] { height: 560
 .popup .icon-button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; background: transparent; color: var(--text-muted); font-size: 20px; flex-shrink: 0; }
 .popup .icon-button:hover { color: var(--text); background: var(--bg-sunken); }
 .icon-button svg, .action-arrow { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.popup button { transition: background-color .14s ease, color .14s ease, border-color .14s ease, transform .14s ease; }
-.popup button:active:not(:disabled) { transform: translateY(1px); }
+/* Senti's bubbles are placed on the ring by their own transform, so these press styles
+   must never touch them: replacing that transform on press snapped a bubble back under
+   Senti, the release landed on empty space, and the click never happened. :where keeps
+   the exclusion from raising these rules' specificity. */
+.popup button:not(:where(.pet-tab)) { transition: background-color .14s ease, color .14s ease, border-color .14s ease, transform .14s ease; }
+.popup button:active:not(:disabled, :where(.pet-tab)) { transform: translateY(1px); }
 .popup :where(button, input, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .popup-nav { display: grid; grid-template-columns: 1fr 1.25fr 1fr; padding: 3px; gap: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-sunken); margin-bottom: 12px; flex-shrink: 0; }
