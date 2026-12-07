@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.39.0 — 6 December 2026
+
+### A warmer look, and a small friend
+
+A visual pass across every page. Nothing about what the extension does has changed.
+
+- **Warm palette.** Ivory paper, a clay accent and soft corners replace the cool blue, in
+  light and dark. Every text colour was checked at 4.5:1 or better against its surface.
+- **Serif headings** for page titles, dialogs and the popup's hero, so it reads more like a
+  calm note than a control panel. Body text stays in the system font.
+- **The sentinel.** A small clay lookout with a broom now lives in the popup's hero, the
+  header tile, setup and the recovery page. It floats gently, blinks now and then, and hops
+  when you hover near it. On an empty Activity tab it is asleep.
+- **A status face.** The status icon is the sentinel's face: focused with a chasing ring
+  while cleanup runs, delighted with a small sparkle burst when it finishes cleanly, a flat
+  mouth when something needs attention, worried when it failed. The words beside it still
+  say exactly what happened; the face only sets the mood.
+- **Small touches.** A glint across the main button on hover, a soft pop on the selected
+  tab, count chips, a breathing dot when automation is on, and settings cards that rise in
+  when the page opens.
+
+Motion is decorative only and fully off for anyone whose system asks for reduced motion.
+Lists that refresh while cleanup runs, and the recovery checklist that rebuilds on each
+tick, are deliberately left still. The toolbar icon is unchanged.
+
 ## 0.38.3 — 4 December 2026
 
 ### Tests that run the real, installed extension

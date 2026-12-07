@@ -1,41 +1,61 @@
 /* Shared styling for the popup and the options page. Follows the browser's theme. */
 
+/* Warm paper, a clay accent and soft corners: calm enough for a bad day, friendly enough
+   that people are happy to open it on a good one. Every text pair here is checked at
+   4.5:1 or better against the surface it sits on, in both themes. */
 :root {
   color-scheme: light dark;
 
-  --bg: #ffffff;
-  --bg-sunken: #f5f6f8;
-  --border: #e2e5ea;
-  --text: #14171c;
-  --text-muted: #5d6673;
-  --accent: #1f6feb;
+  --bg: #faf8f3;
+  --bg-sunken: #f2eee5;
+  --surface: #fffdf9;
+  --border: #e6dfd2;
+  --text: #29261f;
+  --text-muted: #6b6457;
+  --accent: #ad4f2d;
+  --accent-soft: #f6e3d6;
   --accent-text: #ffffff;
-  --green: #1a7f4b;
-  --amber: #9a6400;
-  --red: #b4232c;
-  --critical: #b4232c;
-  --high: #9a6400;
-  --medium: #3f6ea8;
-  --low: #5d6673;
-  --radius: 8px;
+  --green: #3d7a4f;
+  --amber: #94590a;
+  --red: #b23a2b;
+  --critical: #b23a2b;
+  --high: #94590a;
+  --medium: #43688f;
+  --low: #6b6457;
+  --radius: 10px;
+  --mascot: #d9774f;
+  --mascot-belly: #fbe1d1;
+  --mascot-ink: #2e2620;
+  --mascot-cheek: #f2a08a;
+  --spark: #d6a13c;
+  --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --shadow-soft: 0 1px 2px #5a3c2010, 0 4px 14px #5a3c200d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16191d;
-    --bg-sunken: #1e2228;
-    --border: #2c323a;
-    --text: #e7eaee;
-    --text-muted: #99a2ae;
-    --accent: #4c8dff;
-    --accent-text: #0b0d10;
-    --green: #4cc38a;
-    --amber: #e0a63c;
-    --red: #ff6b6b;
-    --critical: #ff6b6b;
-    --high: #e0a63c;
-    --medium: #7fa8e0;
-    --low: #99a2ae;
+    --bg: #1f1d1a;
+    --bg-sunken: #2a2723;
+    --surface: #262420;
+    --border: #3b3731;
+    --text: #f3efe7;
+    --text-muted: #b5ad9f;
+    --accent: #e8957a;
+    --accent-soft: #3a2c25;
+    --accent-text: #2a1a12;
+    --green: #7cc494;
+    --amber: #e5b25c;
+    --red: #f08a7a;
+    --critical: #f08a7a;
+    --high: #e5b25c;
+    --medium: #93b4d8;
+    --low: #b5ad9f;
+    --mascot: #e08a6c;
+    --mascot-belly: #f6cdb8;
+    --mascot-ink: #2a1f1a;
+    --mascot-cheek: #f4a48f;
+    --spark: #f0c766;
+    --shadow-soft: 0 1px 2px #0004, 0 6px 18px #0003;
   }
 }
 
@@ -75,8 +95,12 @@ body.popup > .footer { flex-shrink: 0; }
 .popup-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .popup-content > .sites { overflow: visible; }
 body.options { max-width: 720px; margin: 0 auto; padding: 28px 24px 48px; }
+/* A soft warm glow behind the page header, like light through a window. */
+html:has(body.options) { background: radial-gradient(900px 340px at 50% -120px, var(--accent-soft), transparent 70%) no-repeat, var(--bg); min-height: 100%; }
+body.options { background: transparent; }
 
 h1 { font-size: 14px; margin: 0; font-weight: 650; }
+body.options h1, .welcome-head h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -.2px; }
 h2 { font-size: 12px; margin: 0; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
 h3 { font-size: 13px; margin: 0 0 4px; font-weight: 650; }
 p { margin: 0; }
@@ -103,9 +127,10 @@ button:disabled { opacity: .55; cursor: default; }
   border-radius: 6px;
 }
 
-.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); padding: 8px 12px; font-weight: 600; }
-.primary:hover:not(:disabled) { filter: brightness(1.08); }
-.ghost { background: transparent; color: var(--text); border-color: var(--border); padding: 6px 10px; }
+.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); padding: 8px 12px; font-weight: 600; box-shadow: 0 1px 0 #ffffff26 inset, 0 2px 8px #ad4f2d24; transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+.primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 1px 0 #ffffff26 inset, 0 6px 16px #ad4f2d33; }
+.primary:active:not(:disabled) { transform: translateY(0); }
+.ghost { background: transparent; color: var(--text); border-color: var(--border); padding: 6px 10px; transition: background-color .14s ease, border-color .14s ease; }
 .ghost:hover:not(:disabled) { background: var(--bg-sunken); }
 .small { padding: 4px 9px; font-size: 12px; }
 .block { display: block; width: 100%; padding: 10px; font-size: 13px; }
@@ -156,7 +181,7 @@ button:disabled { opacity: .55; cursor: default; }
 .signout-dialog[open] { display: flex; flex-direction: column; }
 .signout-dialog::backdrop { background: #0009; }
 .signout-dialog-heading { padding: 14px 14px 10px; flex-shrink: 0; }
-.signout-dialog h2 { font-size: 16px; color: var(--text); text-transform: none; letter-spacing: 0; }
+.signout-dialog h2 { font-family: var(--serif); font-weight: 600; font-size: 17px; color: var(--text); text-transform: none; letter-spacing: 0; }
 #signout-domain { display: block; overflow-wrap: anywhere; margin: 3px 0; }
 #signout-pending { color: var(--text-muted); font-size: 11.5px; }
 .signout-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 12px; font-size: 12px; }
@@ -195,6 +220,8 @@ button:disabled { opacity: .55; cursor: default; }
   padding: 6px 4px; border-bottom: 1px solid var(--border);
 }
 .site-list li:last-child { border-bottom: none; }
+.site-list li:not(.group-heading, .empty, .disclosure, .review-note) { border-radius: 8px; transition: background-color .14s ease; }
+.site-list li:not(.group-heading, .empty, .disclosure, .review-note):hover { background: var(--bg-sunken); }
 .site-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
 /* Only the destructive action hides until hover. The "keep" control must always be
@@ -257,9 +284,16 @@ button:disabled { opacity: .55; cursor: default; }
 /* --- options page --------------------------------------------------------- */
 
 .card {
-  border: 1px solid var(--border); border-radius: 10px;
-  padding: 16px 18px; margin-bottom: 14px; background: var(--bg-sunken);
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; margin-bottom: 14px; background: var(--surface);
+  box-shadow: var(--shadow-soft);
 }
+/* Cards rise in once when the page opens. The recovery list is rebuilt on every tick, so
+   its cards stay still: a checklist that jumps each time you mark a step is tiring. */
+.card:not(#groups .card) { animation: card-rise .45s cubic-bezier(.2,.8,.3,1) both; }
+.card:nth-of-type(2) { animation-delay: .05s; }
+.card:nth-of-type(3) { animation-delay: .1s; }
+.card:nth-of-type(n+4) { animation-delay: .15s; }
 .row {
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border);
@@ -293,7 +327,7 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
 body.recovery { max-width: 760px; }
 
 .progress-track { height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-top: 4px; }
-.progress-fill { height: 100%; background: var(--green); transition: width .2s; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), color-mix(in srgb, var(--green) 70%, var(--spark))); border-radius: inherit; transition: width .5s cubic-bezier(.2,.8,.3,1); }
 
 .step { align-items: center; }
 .step h3 { display: flex; align-items: center; }
@@ -304,7 +338,7 @@ body.recovery { max-width: 760px; }
 .step-next { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; margin-left: -10px; }
 
 .recovery-handoff { border-left: 4px solid var(--accent); }
-.recovery-handoff h2 { color: var(--text); margin-bottom: 8px; font-size: 14px; text-transform: none; letter-spacing: 0; }
+.recovery-handoff h2 { font-family: var(--serif); font-size: 16px !important; color: var(--text); margin-bottom: 8px; font-size: 14px; text-transform: none; letter-spacing: 0; }
 .recovery-handoff p + p { margin-top: 6px; }
 .handoff-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px; }
 .recovery-handoff .muted { font-size: 12px; }
@@ -383,7 +417,7 @@ ul.plain li:last-child { margin-bottom: 0; }
 /* The compromise path on first run. Same amber edge as the popup's entry, so the two read
    as one feature wherever someone meets it first. */
 .emergency-card { border-left: 3px solid var(--amber); background: var(--bg); display: grid; gap: 10px; }
-.emergency-card h2 { margin: 0; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.emergency-card h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--text); }
 .emergency-card .emergency-steps { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
 .emergency-card .emergency-steps li::marker { color: var(--text-muted); font-weight: 650; }
 
@@ -398,7 +432,7 @@ ul.plain li:last-child { margin-bottom: 0; }
 .table-scroll table { border-collapse: separate; border-spacing: 0; }
 .table-scroll thead th {
   position: sticky; top: 0; z-index: 1;
-  background: var(--bg-sunken); border-bottom: 1px solid var(--border);
+  background: var(--surface); border-bottom: 1px solid var(--border);
 }
 .table-scroll td { border-bottom: 1px solid var(--border); }
 
@@ -433,3 +467,61 @@ th { color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform
 .run-evidence-item { padding: 9px 0; border-top: 1px solid var(--border); }
 .run-evidence-item p { margin: 5px 0; font-size: 12px; }
 .evidence-warning { color: var(--red, #ff6868); }
+
+/* --- the sentinel ----------------------------------------------------------
+   A small clay-coloured lookout with a broom: it keeps watch, then tidies up. Drawn in
+   SVG and moved only with transforms and opacity, so it costs nothing to animate.
+   Purely decorative everywhere it appears (aria-hidden), and every motion below is
+   switched off for people who ask their system for reduced motion. */
+.mascot { display: block; flex-shrink: 0; overflow: visible; }
+.mascot * { transform-box: fill-box; }
+.mascot-shadow { fill: var(--mascot-ink); opacity: .1; transform-origin: center; }
+.mascot-body { fill: var(--mascot); }
+.mascot-belly { fill: var(--mascot-belly); opacity: .9; }
+.mascot-eyes, .mascot-sleep-eyes { fill: var(--mascot-ink); transform-origin: center; }
+.mascot-sleep-eyes, .mascot-smile, .mascot-antenna { fill: none; stroke: var(--mascot-ink); stroke-width: 1.6; stroke-linecap: round; }
+.mascot-antenna { stroke: var(--mascot); stroke-width: 2.2; }
+.mascot-beacon { fill: var(--spark); transform-origin: center; }
+.mascot-cheek { fill: var(--mascot-cheek); opacity: .55; }
+.mascot-shine { fill: #fff; opacity: .35; }
+.mascot-broom-handle { fill: none; stroke: #9a6b45; stroke-width: 2.2; stroke-linecap: round; }
+.mascot-broom-head { fill: var(--spark); stroke: #b07c2c; stroke-width: 1; stroke-linejoin: round; }
+.mascot-broom { transform-origin: 50% 0%; }
+.mascot .spark { fill: none; stroke: var(--spark); stroke-width: 1.8; stroke-linecap: round; transform-origin: center; }
+.mascot .spark-dot { fill: var(--accent); opacity: .5; transform-origin: center; }
+.mascot .zzz { fill: var(--text-muted); font: 600 9px var(--serif); }
+
+.mascot .mascot-bob { animation: mascot-float 3.4s ease-in-out infinite; }
+.mascot .mascot-shadow { animation: mascot-shadow 3.4s ease-in-out infinite; }
+.mascot .mascot-eyes { animation: mascot-blink 5.2s infinite; }
+.mascot .mascot-beacon { animation: mascot-beacon 2.6s ease-in-out infinite; }
+.mascot .spark { animation: spark-twinkle 2.8s ease-in-out infinite; }
+.mascot .spark + .spark { animation-delay: -1.1s; }
+.mascot .spark-dot { animation: spark-twinkle 3.6s ease-in-out -.6s infinite; }
+.mascot .zzz { animation: mascot-zzz 3s ease-in-out infinite; opacity: 0; }
+.mascot .zzz + .zzz { animation-delay: 1.5s; }
+.mascot-sleepy .mascot-bob { animation-duration: 4.6s; }
+.mascot-sleepy .mascot-shadow { animation-duration: 4.6s; }
+
+/* Hovering anywhere near it gets a little hop and a wiggle of the broom. */
+:where(.home-intro, .welcome-head, .activity-empty):hover .mascot .mascot-bob { animation: mascot-hop .6s cubic-bezier(.3,1.6,.5,1); }
+:where(.home-intro, .welcome-head):hover .mascot .mascot-broom { animation: broom-sweep .3s ease-in-out 2 alternate; }
+
+@keyframes mascot-float { 50% { transform: translateY(-1.8px); } }
+@keyframes mascot-shadow { 50% { transform: scaleX(.86); opacity: .07; } }
+@keyframes mascot-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.12); } }
+@keyframes mascot-beacon { 50% { transform: scale(.78); opacity: .7; } }
+@keyframes mascot-hop { 35% { transform: translateY(-5px) rotate(-3deg); } 70% { transform: translateY(0) rotate(2deg); } }
+@keyframes mascot-zzz { 0% { opacity: 0; transform: translate(0, 2px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(5px, -9px); } }
+@keyframes spark-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.55) rotate(45deg); opacity: .45; } }
+@keyframes broom-sweep { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+@keyframes card-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.mascot-broom-bristles { fill: none; stroke: #b07c2c; stroke-width: .8; stroke-linecap: round; }
+.mascot-beacon-dim { opacity: .45; }
+.mascot-sleepy .mascot-beacon { animation: none; }
+.mascot-arm { fill: none; stroke: var(--mascot); stroke-width: 3.4; stroke-linecap: round; }
+.mascot-hand { fill: var(--mascot); stroke: color-mix(in srgb, var(--mascot-ink) 25%, var(--mascot)); stroke-width: .7; }

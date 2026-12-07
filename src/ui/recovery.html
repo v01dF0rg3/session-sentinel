@@ -1,77 +1,91 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Session Sentinel — recovery</title>
-    <link rel="stylesheet" href="ui.css" />
-  </head>
-  <body class="options recovery">
-    <header class="welcome-head">
-      <svg class="mark mark-lg" viewBox="0 0 16 16" width="40" height="40" aria-hidden="true" focusable="false">
-        <path d="M5 7.2V5a3 3 0 0 1 6 0v2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-        <rect x="2.7" y="7.2" width="10.6" height="7" rx="1.6" fill="currentColor" />
-        <circle cx="8" cy="10.2" r="1.15" fill="var(--bg)" />
-        <path d="M7.4 10.2h1.2l.35 2.1h-1.9z" fill="var(--bg)" />
-      </svg>
-      <div>
-        <h1 style="font-size:22px">Account recovery checklist</h1>
-        <p class="muted">Review the highest-impact accounts first, then work down the list.</p>
-      </div>
-    </header>
-
-    <section class="card recovery-handoff" aria-labelledby="handoff-heading">
-      <h2 id="handoff-heading">Continue on a trusted device</h2>
-      <p>If malware may be on this computer, use another trusted phone or computer for
-        recovery. Do not enter new passwords or view or generate backup codes on this device.</p>
-      <div class="handoff-actions">
-        <button id="print-plan-button" class="primary" type="button" disabled>Print / Save PDF</button>
-        <button id="save-plan-button" class="ghost" type="button" disabled>Save text file</button>
-      </div>
-      <p class="muted" id="handoff-detail">Preparing a plan with all confirmed accounts, at every risk level.</p>
-      <p class="muted">Keep the plan private. You can read a printout or photograph it with your phone.
-        A password change does not guarantee every session is closed.</p>
-      <p id="export-status" role="status" aria-live="polite"></p>
-    </section>
-
-    <div id="recovery-essentials"></div>
-    <noscript>Recovery guidance needs JavaScript. Use a trusted device to review your main email,
-      sign-in accounts, password manager, banking, work, social and gaming accounts.</noscript>
-
-    <h2 class="recovery-list-heading">Accounts found in this browser</h2>
-    <p class="muted recovery-list-note">Where a site has no direct link below, open it and look in its account
-      or security settings for Devices, Sessions, Login activity, or Sign out everywhere.</p>
-    <p id="load-status" class="muted" role="status" aria-live="polite">Loading the account list…</p>
-    <button id="retry" class="ghost small" type="button" hidden>Try again</button>
-
-    <section class="card">
-      <div class="row" style="padding-top:0">
-        <div class="row-text">
-          <h3 id="progress-headline">Progress</h3>
-          <p id="progress-detail"></p>
-        </div>
-        <div class="row-control">
-          <select id="scope" aria-label="Account risk level" disabled>
-            <option value="critical">critical accounts only</option>
-            <option value="high">critical and high risk</option>
-            <option value="medium">down to medium risk</option>
-            <option value="low">all detected sites and candidates</option>
-          </select>
-          <button id="reset" class="ghost small" type="button" title="Clear the ticks and start over" disabled>Start over</button>
-        </div>
-      </div>
-      <div class="progress-track" aria-hidden="true"><div id="progress-bar" class="progress-fill"></div></div>
-    </section>
-
-    <div id="groups"></div>
-
-    <p class="muted" id="empty" hidden>
-      No accounts at this risk level were found. Use the essential checklist above and
-      include accounts you use in other browsers or apps. You can also widen the risk level.
-    </p>
-
-    <div id="print-plan" class="print-only"></div>
-
-    <script type="module" src="recovery.js"></script>
-  </body>
-</html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Session Sentinel — recovery</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="options recovery">
+    <header class="welcome-head">
+      <svg class="mascot mascot-lg" viewBox="0 0 64 56" width="64" height="56" aria-hidden="true" focusable="false">
+        <ellipse class="mascot-shadow" cx="31" cy="52.5" rx="14" ry="2.4" />
+            <g class="mascot-bob">
+              <path class="mascot-antenna" d="M31 11V6" />
+              <circle class="mascot-beacon" cx="31" cy="4.6" r="2.8" />
+              <rect class="mascot-body" x="15" y="10" width="32" height="40" rx="16" />
+              <ellipse class="mascot-shine" cx="21.5" cy="18" rx="2.4" ry="4" />
+              <ellipse class="mascot-belly" cx="31" cy="41" rx="10" ry="6.5" />
+              <g class="mascot-eyes"><ellipse cx="25.5" cy="26" rx="2.3" ry="3" /><ellipse cx="36.5" cy="26" rx="2.3" ry="3" /></g>
+              <circle class="mascot-cheek" cx="21" cy="32" r="2.5" /><circle class="mascot-cheek" cx="41" cy="32" r="2.5" />
+              <path class="mascot-smile" d="M28.5 32q2.5 2.6 5 0" />
+              <g class="mascot-broom">
+                <path class="mascot-broom-handle" d="M53.5 17L49 44" />
+                <path class="mascot-broom-head" d="M45.5 43.5h7l2.5 7.5h-12z" />
+                <path class="mascot-broom-bristles" d="M47 46.5v4M49.3 46.5v4.5M51.6 46.5v4" /><path class="mascot-arm" d="M44.5 35.5q3.5-1 6-2.6" /><circle class="mascot-hand" cx="50.9" cy="32.6" r="2.3" />
+              </g>
+            </g>
+        <path class="spark" d="M57.5 6v6m-3-3h6" />
+        <circle class="spark-dot" cx="6.5" cy="40" r="1.6" />
+      </svg>
+      <div>
+        <h1 style="font-size:22px">Account recovery checklist</h1>
+        <p class="muted">Review the highest-impact accounts first, then work down the list.</p>
+      </div>
+    </header>
+
+    <section class="card recovery-handoff" aria-labelledby="handoff-heading">
+      <h2 id="handoff-heading">Continue on a trusted device</h2>
+      <p>If malware may be on this computer, use another trusted phone or computer for
+        recovery. Do not enter new passwords or view or generate backup codes on this device.</p>
+      <div class="handoff-actions">
+        <button id="print-plan-button" class="primary" type="button" disabled>Print / Save PDF</button>
+        <button id="save-plan-button" class="ghost" type="button" disabled>Save text file</button>
+      </div>
+      <p class="muted" id="handoff-detail">Preparing a plan with all confirmed accounts, at every risk level.</p>
+      <p class="muted">Keep the plan private. You can read a printout or photograph it with your phone.
+        A password change does not guarantee every session is closed.</p>
+      <p id="export-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="recovery-essentials"></div>
+    <noscript>Recovery guidance needs JavaScript. Use a trusted device to review your main email,
+      sign-in accounts, password manager, banking, work, social and gaming accounts.</noscript>
+
+    <h2 class="recovery-list-heading">Accounts found in this browser</h2>
+    <p class="muted recovery-list-note">Where a site has no direct link below, open it and look in its account
+      or security settings for Devices, Sessions, Login activity, or Sign out everywhere.</p>
+    <p id="load-status" class="muted" role="status" aria-live="polite">Loading the account list…</p>
+    <button id="retry" class="ghost small" type="button" hidden>Try again</button>
+
+    <section class="card">
+      <div class="row" style="padding-top:0">
+        <div class="row-text">
+          <h3 id="progress-headline">Progress</h3>
+          <p id="progress-detail"></p>
+        </div>
+        <div class="row-control">
+          <select id="scope" aria-label="Account risk level" disabled>
+            <option value="critical">critical accounts only</option>
+            <option value="high">critical and high risk</option>
+            <option value="medium">down to medium risk</option>
+            <option value="low">all detected sites and candidates</option>
+          </select>
+          <button id="reset" class="ghost small" type="button" title="Clear the ticks and start over" disabled>Start over</button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div id="progress-bar" class="progress-fill"></div></div>
+    </section>
+
+    <div id="groups"></div>
+
+    <p class="muted" id="empty" hidden>
+      No accounts at this risk level were found. Use the essential checklist above and
+      include accounts you use in other browsers or apps. You can also widen the risk level.
+    </p>
+
+    <div id="print-plan" class="print-only"></div>
+
+    <script type="module" src="recovery.js"></script>
+  </body>
+</html>
