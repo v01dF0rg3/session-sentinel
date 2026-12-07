@@ -830,14 +830,57 @@ sentinel?.addEventListener('click', () => {
 });
 
 /*
- * The greeting. Someone new to computers who clicks the toolbar icon meets a friendly face
- * and one sentence, not a wall of account controls. The menu is one click away (the big
- * button, or the buddy itself), and the worried link goes straight to the compromise steps.
- * A cleanup that is already running skips the greeting so its progress is never hidden.
+ * Senti's home. Someone new to computers who clicks the toolbar icon meets a friendly face
+ * and one sentence, not a wall of account controls. Pointing at Senti (or tapping it, or
+ * tabbing to it) springs out a ring of bubbles; Senti explains each as you point at it.
+ * Nothing starts from a bubble without a second, explicit yes. A cleanup that is already
+ * running skips all of this so its progress is never hidden.
  */
-const greetingArt = document.querySelector('.greeting-buddy-art');
-const greetingHello = document.getElementById('greeting-hello');
-const greetingLine = document.getElementById('greeting-line');
+const greetingArt = /** @type {SVGElement} */ (document.querySelector('.greeting-buddy-art'));
+const greetingHello = /** @type {HTMLElement} */ (document.getElementById('greeting-hello'));
+const greetingLine = /** @type {HTMLElement} */ (document.getElementById('greeting-line'));
+const petSpeech = /** @type {HTMLElement} */ (document.getElementById('pet-speech'));
+const petZone = /** @type {HTMLElement} */ (document.getElementById('pet-zone'));
+const petBuddy = /** @type {HTMLButtonElement} */ (document.getElementById('greeting-buddy'));
+const petConfirm = /** @type {HTMLElement} */ (document.getElementById('pet-confirm'));
+const petSignout = /** @type {HTMLButtonElement} */ (document.getElementById('pet-signout'));
+const petAccountCount = /** @type {HTMLElement} */ (document.getElementById('pet-account-count'));
+const petAttention = /** @type {HTMLElement} */ (document.getElementById('pet-attention'));
+const MOODS = ['is-happy', 'is-sleepy', 'is-worried', 'is-fierce'];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/** What Senti says and looks like when nothing is being pointed at. */
+let petBase = { hello: 'Hi there!', line: 'Let me take a look around…', mood: 'cute' };
+let petConfirmed = 0;
+let petCanSignOut = false;
+let petCloseTimer = 0;
+
+document.getElementById('greeting').dataset.time = (() => {
+  const hour = new Date().getHours();
+  return hour >= 19 || hour < 6 ? 'night' : 'day';
+})();
+
+/** @param {string} mood */
+function setPetMood(mood) {
+  greetingArt.classList.remove(...MOODS);
+  if (mood && mood !== 'cute') greetingArt.classList.add(`is-${mood}`);
+}
+
+/** @param {string} hello @param {string} line */
+function petSay(hello, line) {
+  if (greetingHello.textContent === hello && greetingLine.textContent === line) return;
+  greetingHello.textContent = hello;
+  greetingLine.textContent = line;
+  petSpeech.classList.remove('is-swapping');
+  void petSpeech.offsetWidth;
+  petSpeech.classList.add('is-swapping');
+}
+
+function petRestore() {
+  if (!petConfirm.hidden) return;
+  petSay(petBase.hello, petBase.line);
+  setPetMood(petZone.dataset.open === 'true' && petBase.mood === 'cute' ? 'happy' : petBase.mood);
+}
 
 /**
  * @param {boolean} attention
@@ -850,7 +893,9 @@ function renderGreeting(attention, confirmed, error = false) {
     closeGreeting(false);
     return;
   }
-  const copy = greetingCopy({
+  petConfirmed = confirmed;
+  petCanSignOut = !error && confirmed > 0 && overview?.settings?.enabled !== false;
+  petBase = greetingCopy({
     error,
     paused: overview?.settings?.enabled === false,
     onboarded: overview?.settings?.onboarded === true,
@@ -858,22 +903,153 @@ function renderGreeting(attention, confirmed, error = false) {
     confirmed,
     hour: new Date().getHours()
   });
-  greetingHello.textContent = copy.hello;
-  greetingLine.textContent = copy.line;
-  greetingArt?.classList.remove('is-happy', 'is-sleepy', 'is-worried');
-  if (copy.mood !== 'cute') greetingArt?.classList.add(`is-${copy.mood}`);
+  petSignout.dataset.unavailable = String(!petCanSignOut);
+  petAccountCount.hidden = !confirmed;
+  petAccountCount.textContent = confirmed > 99 ? '99+' : String(confirmed);
+  petAttention.hidden = !attention;
+  const pointed = petZone.querySelector('.pet-tab:is(:hover, :focus-visible)');
+  if (!pointed) petRestore();
+}
+
+/** @param {boolean} open */
+function setRing(open) {
+  clearTimeout(petCloseTimer);
+  if ((petZone.dataset.open === 'true') === open) return;
+  petZone.dataset.open = String(open);
+  petBuddy.setAttribute('aria-expanded', String(open));
+  if (open) petZone.dataset.seen = 'true';
+  petRestore();
 }
 
 /** @param {boolean} focusMenu */
 function closeGreeting(focusMenu) {
   if (document.body.dataset.greeting !== 'true') return;
+  setRing(false);
+  hidePetConfirm();
   document.body.dataset.greeting = 'false';
   tabs.select(document.body.dataset.view, focusMenu);
 }
 
-document.getElementById('greeting-open')?.addEventListener('click', () => closeGreeting(true));
-document.getElementById('greeting-buddy')?.addEventListener('click', () => closeGreeting(true));
-document.getElementById('greeting-worried')?.addEventListener('click', () => {
-  closeGreeting(false);
+/** @param {string} view */
+function openMenuAt(view) {
+  document.body.dataset.view = view;
+  closeGreeting(true);
+}
+
+function hidePetConfirm() {
+  if (petConfirm.hidden) return;
+  petConfirm.hidden = true;
+  petRestore();
+}
+
+/** What each bubble is for, in Senti's words. Counts are confirmed accounts only. */
+const PET_SAYS = {
+  'pet-signout': () => petCanSignOut
+    ? ['Sign out', `I’ll try signing you out of your ${petConfirmed} confirmed ${petConfirmed === 1 ? 'account' : 'accounts'}, then tidy up what they left here.`, 'fierce']
+    : ['Sign out', overview?.settings?.enabled === false
+      ? 'I’m paused right now, so I won’t sign anything out. You can wake me in the menu.'
+      : 'Nothing to sign out of yet. Accounts show up here once I see you sign in.', 'worried'],
+  'pet-accounts': () => ['Accounts', 'See which sites you’re signed in to, and choose any you want me to leave alone.', 'happy'],
+  'pet-activity': () => ['Activity', 'See what happened last time, site by site.', 'happy'],
+  'greeting-worried': () => ['Worried?', 'Think someone got into your accounts? I’ll walk you through what to do, one step at a time.', 'fierce'],
+  'pet-settings': () => ['Settings', 'Choose when I tidy up on my own, and which sites I look after.', 'happy'],
+  'pet-menu': () => ['Everything', 'Open the full menu with all my buttons in one place.', 'happy']
+};
+
+for (const tab of petZone.querySelectorAll('.pet-tab')) {
+  const say = () => {
+    if (!petConfirm.hidden) return;
+    const [hello, line, mood] = PET_SAYS[tab.id]();
+    petSay(hello, line);
+    setPetMood(mood);
+  };
+  tab.addEventListener('pointerenter', say);
+  tab.addEventListener('focus', say);
+  tab.addEventListener('pointerleave', petRestore);
+  tab.addEventListener('blur', petRestore);
+}
+
+petBuddy.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') setRing(true); });
+petBuddy.addEventListener('click', (event) => {
+  // A mouse already opened the ring by pointing, so a click is a pat on the head: giggle.
+  // Keyboard and touch use the click to open and close the ring.
+  if (/** @type {PointerEvent} */ (event).pointerType === 'mouse' && petZone.dataset.open === 'true') {
+    greetingArt.classList.remove('is-giggling');
+    void greetingArt.getBoundingClientRect();
+    greetingArt.classList.add('is-giggling');
+    setTimeout(() => greetingArt.classList.remove('is-giggling'), 1300);
+    return;
+  }
+  setRing(petZone.dataset.open !== 'true');
+});
+petZone.addEventListener('pointerenter', () => clearTimeout(petCloseTimer));
+petZone.addEventListener('pointerleave', (event) => {
+  if (event.pointerType !== 'mouse' || petZone.contains(document.activeElement) && document.activeElement !== petBuddy) return;
+  petCloseTimer = setTimeout(() => setRing(false), 650);
+});
+petZone.addEventListener('focusout', (event) => {
+  if (!petZone.contains(/** @type {Node | null} */ (event.relatedTarget))) petCloseTimer = setTimeout(() => setRing(false), 150);
+});
+petZone.addEventListener('focusin', (event) => { if (event.target !== petBuddy) setRing(true); });
+document.getElementById('greeting').addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  if (!petConfirm.hidden) hidePetConfirm();
+  else setRing(false);
+  petBuddy.focus();
+});
+
+// Senti's eyes follow the pointer: a small thing that makes it feel alive.
+document.getElementById('greeting').addEventListener('pointermove', (event) => {
+  if (reduceMotion.matches) return;
+  const look = /** @type {SVGElement | null} */ (greetingArt.querySelector('.mascot-look'));
+  if (!look) return;
+  const box = greetingArt.getBoundingClientRect();
+  const dx = event.clientX - (box.left + box.width / 2);
+  const dy = event.clientY - (box.top + box.height * .44);
+  const length = Math.hypot(dx, dy) || 1;
+  const reach = Math.min(1, length / 90);
+  look.style.translate = `${(dx / length * 1.7 * reach).toFixed(2)}px ${(dy / length * 1.3 * reach).toFixed(2)}px`;
+});
+document.getElementById('greeting').addEventListener('pointerleave', () => {
+  greetingArt.querySelector('.mascot-look')?.style.removeProperty('translate');
+});
+
+// Sign-out never starts from a bubble alone: Senti asks first, in its own speech bubble.
+petSignout.addEventListener('click', () => {
+  if (!petCanSignOut) {
+    openMenuAt('home');
+    return;
+  }
+  setRing(false);
+  petSay('Ready when you are', `Try signing out of all ${petConfirmed} confirmed ${petConfirmed === 1 ? 'account' : 'accounts'} and clear what they left in this browser?`);
+  petConfirm.hidden = false;
+  setPetMood('fierce');
+  document.getElementById('pet-confirm-yes').focus();
+});
+document.getElementById('pet-confirm-no').addEventListener('click', () => {
+  hidePetConfirm();
+  petBuddy.focus();
+});
+document.getElementById('pet-confirm-yes').addEventListener('click', () => {
+  openMenuAt('home');
+  if (!el.logoutAll.disabled) el.logoutAll.click();
+});
+
+document.getElementById('pet-accounts').addEventListener('click', () => openMenuAt('accounts'));
+document.getElementById('pet-activity').addEventListener('click', () => openMenuAt('activity'));
+document.getElementById('pet-menu').addEventListener('click', () => openMenuAt('home'));
+document.getElementById('pet-settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+document.getElementById('greeting-open').addEventListener('click', () => openMenuAt('home'));
+document.getElementById('greeting-worried').addEventListener('click', () => {
+  openMenuAt('home');
   openEmergency();
+});
+
+// The header tile leads back to Senti from anywhere in the menu.
+document.getElementById('back-to-pet').addEventListener('click', () => {
+  if (document.body.dataset.greeting === 'true' || actionInProgress || overview?.runInProgress) return;
+  el.status.hidden = true;
+  document.body.dataset.greeting = 'true';
+  render();
+  petBuddy.focus();
 });

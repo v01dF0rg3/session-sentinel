@@ -302,28 +302,56 @@ try {
   fresh.view('activity');
   check(/^What happened on each site \(\d+\)$/.test(fresh.get('run-evidence-title').textContent), 'A clean run labels the per-site list instead of repeating the summary');
 
-  // The greeting: a friend first, controls one click away, and the worried path direct.
+  // Senti's home: a friend first, a ring of bubbles on request, nothing started without a yes.
   frame.style.height = '484px';
+  const ringTabs = ['pet-accounts', 'pet-activity', 'greeting-worried', 'pet-signout', 'pet-settings', 'pet-menu'];
   const hello = await fixture('?greeting=stay');
   const greet = hello.get('greeting');
-  check(hello.doc.body.dataset.greeting === 'true' && hello.visible(hello.get('greeting-open')) && hello.visible(hello.get('greeting-worried')) && !hello.visible(hello.get('logout-all')) && !hello.visible(hello.get('tab-home')),
-    'The popup opens on the greeting, with no account controls showing yet');
-  check(greet.scrollHeight <= greet.clientHeight + 1 && hello.visible(hello.get('greeting-line')), `The greeting fits the 484px popup without scrolling (${greet.scrollHeight}/${greet.clientHeight}px)`);
-  check(hello.get('greeting-line').textContent.length > 20 && !/signed (you )?out|revoked|safe now/i.test(greet.textContent), 'The greeting says something real and claims no outcome');
-  check(hello.runs().length === 0, 'Opening the popup starts nothing');
-  hello.get('greeting-open').click();
-  check(hello.doc.body.dataset.greeting === 'false' && hello.visible(hello.get('logout-all')) && hello.doc.activeElement === hello.get('tab-home') && hello.runs().length === 0,
-    'Open the menu shows Home, puts focus on it, and starts nothing');
+  check(hello.doc.body.dataset.greeting === 'true' && hello.visible(hello.get('greeting-buddy')) && hello.visible(hello.get('greeting-open')) && !hello.visible(hello.get('logout-all')) && !hello.visible(hello.get('tab-home')),
+    'The popup opens on Senti, with no account controls showing yet');
+  check(ringTabs.every((id) => !hello.visible(hello.get(id))) && hello.get('greeting-buddy').getAttribute('aria-expanded') === 'false', 'The bubbles stay tucked away until asked for');
+  check(greet.scrollHeight <= greet.clientHeight + 1 && hello.visible(hello.get('greeting-line')), `Senti's home fits the 484px popup without scrolling (${greet.scrollHeight}/${greet.clientHeight}px)`);
+  check(hello.get('greeting-line').textContent.length > 20 && !/signed (you )?out|revoked|safe now/i.test(hello.get('pet-speech').textContent), 'The greeting says something real and claims no outcome');
+  hello.get('greeting-buddy').click();
+  await until(() => ringTabs.every((id) => hello.visible(hello.get(id))));
+  check(hello.get('greeting-buddy').getAttribute('aria-expanded') === 'true' && hello.runs().length === 0, 'Clicking Senti springs out all six bubbles, fully on screen, and starts nothing');
+  const point = (id) => hello.get(id).dispatchEvent(new frame.contentWindow.PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  point('pet-accounts');
+  check(hello.get('greeting-hello').textContent === 'Accounts' && /signed in/.test(hello.get('greeting-line').textContent), 'Senti explains a bubble when it is pointed at or focused');
+  point('pet-signout');
+  check(hello.doc.querySelector('.greeting-buddy-art').classList.contains('is-fierce') && /5 confirmed accounts/.test(hello.get('greeting-line').textContent), 'Pointing at sign-out makes Senti fierce and counts confirmed accounts only');
+  hello.get('pet-signout').click();
+  check(!hello.get('pet-confirm').hidden && hello.runs().length === 0 && hello.doc.activeElement === hello.get('pet-confirm-yes'), 'The sign-out bubble asks first, in the speech bubble, and starts nothing');
+  hello.get('pet-confirm-no').click();
+  check(hello.get('pet-confirm').hidden && hello.runs().length === 0 && hello.doc.body.dataset.greeting === 'true', 'Not now backs out without starting anything');
+  hello.get('greeting-buddy').click();
+  await until(() => hello.visible(hello.get('pet-signout')));
+  hello.get('pet-signout').click();
+  hello.get('pet-confirm-yes').click();
+  check(hello.runs().filter((m) => m.type === 'runNow').length === 1 && hello.runs().length === 1 && hello.doc.body.dataset.greeting === 'false', 'Yes starts exactly one confirmed-account run and shows its progress in the menu');
+  await until(() => hello.doc.body.dataset.working === 'false');
+
   const worried = await fixture('?greeting=stay');
+  worried.get('greeting-buddy').click();
+  await until(() => worried.visible(worried.get('greeting-worried')));
   worried.get('greeting-worried').click();
-  check(worried.get('emergency-dialog').open && worried.doc.body.dataset.greeting === 'false' && worried.runs().length === 0, 'The worried link opens the compromise steps directly and starts nothing');
+  check(worried.get('emergency-dialog').open && worried.doc.body.dataset.greeting === 'false' && worried.runs().length === 0, 'The Worried bubble opens the compromise steps directly and starts nothing');
   worried.get('emergency-cancel').click();
   check(worried.visible(worried.get('open-emergency')), 'Cancelling the compromise steps leaves the menu, with the compromise entry, in view');
-  const buddy = await fixture('?greeting=stay');
-  buddy.get('greeting-buddy').click();
-  check(buddy.doc.body.dataset.greeting === 'false' && buddy.runs().length === 0, 'Clicking the buddy also opens the menu');
+  worried.get('back-to-pet').click();
+  check(worried.doc.body.dataset.greeting === 'true' && worried.visible(worried.get('greeting-buddy')) && worried.doc.activeElement === worried.get('greeting-buddy'), 'The header tile leads back to Senti');
+
+  const tabbed = await fixture('?greeting=stay');
+  tabbed.get('greeting-buddy').click();
+  await until(() => tabbed.visible(tabbed.get('pet-accounts')));
+  tabbed.get('pet-accounts').click();
+  check(tabbed.doc.body.dataset.greeting === 'false' && tabbed.get('tab-accounts').getAttribute('aria-selected') === 'true' && tabbed.visible(tabbed.get('site-filter')), 'A bubble opens its own part of the menu');
+  const menu = await fixture('?greeting=stay');
+  menu.get('greeting-open').click();
+  check(menu.doc.body.dataset.greeting === 'false' && menu.visible(menu.get('logout-all')) && menu.doc.activeElement === menu.get('tab-home') && menu.runs().length === 0,
+    'Open the full menu shows Home, puts focus on it, and starts nothing');
   const running = await fixture('?run=active&greeting=stay');
-  check(running.doc.body.dataset.greeting === 'false' && running.visible(running.get('status')), 'A cleanup already running skips the greeting so its progress is never hidden');
+  check(running.doc.body.dataset.greeting === 'false' && running.visible(running.get('status')), 'A cleanup already running skips Senti so its progress is never hidden');
   frame.style.height = '560px';
 
   // The default fixture's last run has a failed site. Its name must be readable without

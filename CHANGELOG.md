@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.41.0 — 6 December 2026
+
+### The popup is Senti's home
+
+Clicking the toolbar icon now shows just Senti, sitting on a cushion in a soft glow, with
+twinkling stars in the evening and drifting motes in the day, and eyes that follow your
+pointer. Point at Senti (or click it, or tab to it) and a ring of bubbles springs out along
+a slowly turning orbit:
+
+- **Sign out** — asks first, inside Senti's speech bubble ("Yes, sign me out" / "Not
+  now"). Nothing runs from the bubble alone. Unavailable, and says why, when nothing is
+  confirmed or cleanup is paused.
+- **Accounts** — with a badge counting confirmed accounts.
+- **Activity** — with a pulsing dot when something needs attention.
+- **Worried?** — straight to the compromise steps.
+- **Settings** and **Everything**, the full menu. "Open the full menu" stays as a link too.
+
+Point at a bubble and Senti explains it in its speech bubble and reacts: fierce for sign-out
+and Worried?, happy for the rest. A mouse click on Senti while the ring is open is a pat on
+the head, so it giggles. In the menu, the header tile now leads back to Senti. Escape
+closes the ring, focus moves through the bubbles in order, and with reduced motion the ring
+simply appears.
+
+Seven more popup checks cover it: bubbles stay hidden until asked for and then sit fully on
+screen, sign-out needs the explicit yes and sends exactly one confirmed-account run, Not now
+starts nothing, each bubble opens its own part of the menu, and the header leads back.
+
 ## 0.40.0 — 6 December 2026
 
 ### Meet Senti: a greeting before the menu

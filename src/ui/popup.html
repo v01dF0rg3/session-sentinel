@@ -1,98 +1,115 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Session Sentinel</title>
-    <link rel="stylesheet" href="ui.css" />
-    <link rel="stylesheet" href="popup.css" />
-  </head>
-  <body class="popup" data-view="home" data-greeting="true">
-    <header class="header">
-      <div class="brand">
-        <svg class="brand-art" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Session Sentinel</title>
+    <link rel="stylesheet" href="ui.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="popup" data-view="home" data-greeting="true">
+    <header class="header">
+      <div class="brand">
+        <button id="back-to-pet" class="brand-button" type="button" aria-label="Back to Senti" title="Back to Senti"><svg class="back-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg><svg class="brand-art" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
           <rect x="1" y="1" width="30" height="30" rx="10" fill="var(--art-surface)" />
           <path d="M9.6 13.5L9 6.5l5.6 3.4ZM22.4 13.5l.6-7-5.6 3.4Z" fill="var(--mascot)" stroke="var(--mascot)" stroke-width="1.4" stroke-linejoin="round" />
           <rect x="8" y="8.5" width="16" height="20" rx="8" fill="var(--mascot)" />
           <ellipse cx="13.2" cy="16.4" rx="1.5" ry="1.9" fill="var(--mascot-ink)" /><ellipse cx="18.8" cy="16.4" rx="1.5" ry="1.9" fill="var(--mascot-ink)" />
           <circle cx="13.7" cy="15.7" r=".55" fill="#fff" /><circle cx="19.3" cy="15.7" r=".55" fill="#fff" />
           <path d="M14.6 20.2q.7.9 1.4 0q.7.9 1.4 0" fill="none" stroke="var(--mascot-ink)" stroke-width="1" stroke-linecap="round" />
-        </svg>
-        <h1>Session Sentinel</h1>
-      </div>
-      <button id="open-options" class="icon-button" type="button" aria-label="Settings" title="Settings">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6" /></svg>
-      </button>
-    </header>
-
-    <section id="greeting" class="greeting" aria-labelledby="greeting-hello">
-      <div class="speech">
+        </svg></button>
+        <h1>Session Sentinel</h1>
+      </div>
+      <button id="open-options" class="icon-button" type="button" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6" /></svg>
+      </button>
+    </header>
+
+    <section id="greeting" class="greeting" data-time="day" aria-labelledby="greeting-hello">
+      <div class="pet-sky" aria-hidden="true"><i class="star"></i><i class="star"></i><i class="star"></i><i class="star"></i><i class="star"></i><i class="star"></i><i class="star"></i><i class="star"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i></div>
+      <div id="pet-speech" class="speech">
         <p id="greeting-hello">Hi there!</p>
         <p id="greeting-line">Let me take a look around…</p>
+        <div id="pet-confirm" class="pet-confirm" hidden>
+          <button id="pet-confirm-yes" class="primary small" type="button">Yes, sign me out</button>
+          <button id="pet-confirm-no" class="ghost small" type="button">Not now</button>
+        </div>
       </div>
-      <button id="greeting-buddy" class="buddy-button" type="button" aria-label="Open the menu" tabindex="-1">
-        <svg class="mascot greeting-buddy-art" viewBox="0 0 72 64" width="150" height="133" aria-hidden="true" focusable="false">
-          <defs><radialGradient id="g1-skin" gradientUnits="userSpaceOnUse" cx="30" cy="18" r="38"><stop offset="0" class="mascot-hi" /><stop offset="1" class="mascot-lo" /></radialGradient></defs>
-          <ellipse class="mascot-shadow" cx="36" cy="60.6" rx="16" ry="2.6" />
-          <g class="mascot-steam"><circle cx="16" cy="16" r="2.3" /><circle cx="58" cy="9" r="1.9" /></g>
-          <g class="mascot-bob">
-            <path class="mascot-cape" d="M25 27C19 38 15 50 17 57.5Q36 61.5 55 57.5C57 50 53 38 47 27Z" />
-            <ellipse class="mascot-foot" cx="29.5" cy="57" rx="4.6" ry="2.8" /><ellipse class="mascot-foot" cx="42.5" cy="57" rx="4.6" ry="2.8" />
-            <path class="mascot-antenna" d="M36 11V5.5" />
-            <circle class="mascot-beacon" cx="36" cy="4.2" r="2.8" />
-            <g class="mascot-ear mascot-ear-l"><path d="M22.5 20.5L21.5 8.5L31.5 14.5Z" fill="url(#g1-skin)" class="mascot-ear-out" /><path class="mascot-ear-in" d="M24.3 16.6L23.9 11.7L28.4 14.3Z" /></g>
-            <g class="mascot-ear mascot-ear-r"><path d="M49.5 20.5L50.5 8.5L40.5 14.5Z" fill="url(#g1-skin)" class="mascot-ear-out" /><path class="mascot-ear-in" d="M47.7 16.6L48.1 11.7L43.6 14.3Z" /></g>
-            <rect class="mascot-body" x="20" y="11" width="32" height="46" rx="16" fill="url(#g1-skin)" />
-            <ellipse class="mascot-arm mascot-arm-l" cx="18.8" cy="39" rx="3.2" ry="5" fill="url(#g1-skin)" />
-            <ellipse class="mascot-arm mascot-arm-r" cx="53.2" cy="39" rx="3.2" ry="5" fill="url(#g1-skin)" />
-            <ellipse class="mascot-shine" cx="26.5" cy="19.5" rx="2.4" ry="4" />
-            <ellipse class="mascot-belly" cx="36" cy="46" rx="10" ry="7.5" />
-            <path class="mascot-badge" d="M36 40.4l4.6 1.6v3.1c0 2.8-2 4.5-4.6 5.4-2.6-.9-4.6-2.6-4.6-5.4v-3.1z" />
-            <path class="mascot-keyhole" d="M36 43.4a1.1 1.1 0 0 0-.55 2.05l-.35 1.9h1.8l-.35-1.9A1.1 1.1 0 0 0 36 43.4z" />
-            <g class="mascot-look"><g class="mascot-eyes">
-              <ellipse cx="30" cy="28" rx="3.2" ry="4" /><ellipse cx="42" cy="28" rx="3.2" ry="4" />
-              <circle class="mascot-glint" cx="31.1" cy="26.3" r="1.3" /><circle class="mascot-glint" cx="43.1" cy="26.3" r="1.3" />
-              <circle class="mascot-glint" cx="29" cy="30.1" r=".6" /><circle class="mascot-glint" cx="41" cy="30.1" r=".6" />
-            </g></g>
-            <path class="mascot-happy-eyes" d="M27 29.5q3-3.8 6 0M39 29.5q3-3.8 6 0" />
-            <path class="mascot-sleep-eyes" d="M27 29q3 2.4 6 0M39 29q3 2.4 6 0" />
-            <path class="mascot-lids" d="M25.6 21H34.4V29.2L25.6 25.2ZM46.4 21H37.6V29.2L46.4 25.2Z" fill="url(#g1-skin)" />
-            <path class="mascot-brows" d="M25.4 24.6L34.6 28.8M46.6 24.6L37.4 28.8" />
-            <path class="mascot-worry" d="M26.6 22.8L33.2 21M45.4 22.8L38.8 21" />
-            <circle class="mascot-cheek" cx="25" cy="34" r="2.6" /><circle class="mascot-cheek" cx="47" cy="34" r="2.6" />
-            <path class="mascot-smile" d="M33 33.6q1.5 1.9 3 0q1.5 1.9 3 0" />
-            <g class="mascot-grin"><path class="mascot-grin-mouth" d="M29.5 33q6.5 6.6 13 0z" /><path class="mascot-fangs" d="M31.7 33.4l1.2 2.1 1.2-1.9zM37.9 33.6l1.2 1.9 1.2-2.1z" /></g>
-            <path class="mascot-vein" d="M54.6 15q2 .3 2.2-1.8M59.6 15q-2 .3-2.2-1.8M54.6 18q2-.3 2.2 1.8M59.6 18q-2-.3-2.2 1.8" />
-          </g>
-          <g class="mascot-hearts"><path d="M62 13c-1.4-2.4-4.4-1-3 1.6l3 3 3-3c1.4-2.6-1.6-4-3-1.6z" /><path d="M11 19c-1-1.8-3.3-.8-2.3 1.2l2.3 2.3 2.3-2.3c1-2-1.3-3-2.3-1.2z" /></g>
-          <text class="zzz" x="55" y="17">z</text><text class="zzz" x="60" y="10">z</text>
-          <path class="spark art-spark" d="M66 6v6m-3-3h6" />
-          <path class="spark" d="M7 23v5m-2.5-2.5h5" />
-          <circle class="spark-dot" cx="7" cy="47" r="1.6" />
-        </svg>
-      </button>
-      <button id="greeting-open" class="primary block greeting-open" type="button">Open the menu</button>
-      <button id="greeting-worried" class="greeting-worried" type="button">Worried someone got into your accounts?</button>
+      <div id="pet-zone" class="pet-zone" data-open="false">
+        <div class="pet-glow" aria-hidden="true"></div>
+        <div class="pet-bed" aria-hidden="true"></div>
+        <button id="greeting-buddy" class="buddy-button" type="button" aria-expanded="false" aria-controls="pet-ring" aria-label="Senti: show what I can do">
+          <svg class="mascot greeting-buddy-art" viewBox="0 0 72 64" width="150" height="133" aria-hidden="true" focusable="false">
+            <defs><radialGradient id="g1-skin" gradientUnits="userSpaceOnUse" cx="30" cy="18" r="38"><stop offset="0" class="mascot-hi" /><stop offset="1" class="mascot-lo" /></radialGradient></defs>
+            <ellipse class="mascot-shadow" cx="36" cy="60.6" rx="16" ry="2.6" />
+            <g class="mascot-steam"><circle cx="16" cy="16" r="2.3" /><circle cx="58" cy="9" r="1.9" /></g>
+            <g class="mascot-bob">
+              <path class="mascot-cape" d="M25 27C19 38 15 50 17 57.5Q36 61.5 55 57.5C57 50 53 38 47 27Z" />
+              <ellipse class="mascot-foot" cx="29.5" cy="57" rx="4.6" ry="2.8" /><ellipse class="mascot-foot" cx="42.5" cy="57" rx="4.6" ry="2.8" />
+              <path class="mascot-antenna" d="M36 11V5.5" />
+              <circle class="mascot-beacon" cx="36" cy="4.2" r="2.8" />
+              <g class="mascot-ear mascot-ear-l"><path d="M22.5 20.5L21.5 8.5L31.5 14.5Z" fill="url(#g1-skin)" class="mascot-ear-out" /><path class="mascot-ear-in" d="M24.3 16.6L23.9 11.7L28.4 14.3Z" /></g>
+              <g class="mascot-ear mascot-ear-r"><path d="M49.5 20.5L50.5 8.5L40.5 14.5Z" fill="url(#g1-skin)" class="mascot-ear-out" /><path class="mascot-ear-in" d="M47.7 16.6L48.1 11.7L43.6 14.3Z" /></g>
+              <rect class="mascot-body" x="20" y="11" width="32" height="46" rx="16" fill="url(#g1-skin)" />
+              <ellipse class="mascot-arm mascot-arm-l" cx="18.8" cy="39" rx="3.2" ry="5" fill="url(#g1-skin)" />
+              <ellipse class="mascot-arm mascot-arm-r" cx="53.2" cy="39" rx="3.2" ry="5" fill="url(#g1-skin)" />
+              <ellipse class="mascot-shine" cx="26.5" cy="19.5" rx="2.4" ry="4" />
+              <ellipse class="mascot-belly" cx="36" cy="46" rx="10" ry="7.5" />
+              <path class="mascot-badge" d="M36 40.4l4.6 1.6v3.1c0 2.8-2 4.5-4.6 5.4-2.6-.9-4.6-2.6-4.6-5.4v-3.1z" />
+              <path class="mascot-keyhole" d="M36 43.4a1.1 1.1 0 0 0-.55 2.05l-.35 1.9h1.8l-.35-1.9A1.1 1.1 0 0 0 36 43.4z" />
+              <g class="mascot-look"><g class="mascot-eyes">
+                <ellipse cx="30" cy="28" rx="3.2" ry="4" /><ellipse cx="42" cy="28" rx="3.2" ry="4" />
+                <circle class="mascot-glint" cx="31.1" cy="26.3" r="1.3" /><circle class="mascot-glint" cx="43.1" cy="26.3" r="1.3" />
+                <circle class="mascot-glint" cx="29" cy="30.1" r=".6" /><circle class="mascot-glint" cx="41" cy="30.1" r=".6" />
+              </g></g>
+              <path class="mascot-happy-eyes" d="M27 29.5q3-3.8 6 0M39 29.5q3-3.8 6 0" />
+              <path class="mascot-sleep-eyes" d="M27 29q3 2.4 6 0M39 29q3 2.4 6 0" />
+              <path class="mascot-lids" d="M25.6 21H34.4V29.2L25.6 25.2ZM46.4 21H37.6V29.2L46.4 25.2Z" fill="url(#g1-skin)" />
+              <path class="mascot-brows" d="M25.4 24.6L34.6 28.8M46.6 24.6L37.4 28.8" />
+              <path class="mascot-worry" d="M26.6 22.8L33.2 21M45.4 22.8L38.8 21" />
+              <circle class="mascot-cheek" cx="25" cy="34" r="2.6" /><circle class="mascot-cheek" cx="47" cy="34" r="2.6" />
+              <path class="mascot-smile" d="M33 33.6q1.5 1.9 3 0q1.5 1.9 3 0" />
+              <g class="mascot-grin"><path class="mascot-grin-mouth" d="M29.5 33q6.5 6.6 13 0z" /><path class="mascot-fangs" d="M31.7 33.4l1.2 2.1 1.2-1.9zM37.9 33.6l1.2 1.9 1.2-2.1z" /></g>
+              <path class="mascot-vein" d="M54.6 15q2 .3 2.2-1.8M59.6 15q-2 .3-2.2-1.8M54.6 18q2-.3 2.2 1.8M59.6 18q-2-.3-2.2 1.8" />
+            </g>
+            <g class="mascot-hearts"><path d="M62 13c-1.4-2.4-4.4-1-3 1.6l3 3 3-3c1.4-2.6-1.6-4-3-1.6z" /><path d="M11 19c-1-1.8-3.3-.8-2.3 1.2l2.3 2.3 2.3-2.3c1-2-1.3-3-2.3-1.2z" /></g>
+            <text class="zzz" x="55" y="17">z</text><text class="zzz" x="60" y="10">z</text>
+            <path class="spark art-spark" d="M66 6v6m-3-3h6" />
+            <path class="spark" d="M7 23v5m-2.5-2.5h5" />
+            <circle class="spark-dot" cx="7" cy="47" r="1.6" />
+          </svg>
+        </button>
+        <div id="pet-ring" class="pet-ring" role="group" aria-label="What Senti can do">
+          <button id="pet-accounts" class="pet-tab pet-accounts" data-slot="a" type="button"><span class="pet-tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" /><path d="M2.8 19.5c.7-3.3 3.1-5.3 6.2-5.3s5.5 2 6.2 5.3M15.8 4.9a3.4 3.4 0 0 1 0 6.2M18.3 14.6c1.6.8 2.6 2.5 2.9 4.9" /></svg><span id="pet-account-count" class="pet-badge" hidden></span></span><span class="pet-tab-label">Accounts</span></button>
+          <button id="pet-activity" class="pet-tab pet-activity" data-slot="b" type="button"><span class="pet-tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" /><path d="M12 7.6V12l3 1.9" /></svg><span id="pet-attention" class="pet-dot" hidden></span></span><span class="pet-tab-label">Activity</span></button>
+          <button id="greeting-worried" class="pet-tab pet-worried" data-slot="c" type="button"><span class="pet-tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7 2.6v5.3c0 4.6-2.9 7.7-7 9.1-4.1-1.4-7-4.5-7-9.1V5.8z" /><path d="M12 8.6v3.9M12 15.7v.1" /></svg></span><span class="pet-tab-label">Worried?</span></button>
+          <button id="pet-signout" class="pet-tab pet-signout" data-slot="d" type="button"><span class="pet-tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10M15 8l4 4-4 4M19 12H9.5" /></svg></span><span class="pet-tab-label">Sign out</span></button>
+          <button id="pet-settings" class="pet-tab pet-settings" data-slot="e" type="button"><span class="pet-tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h3M11.5 16.5H20M15 5.2v4.6M9 14.2v4.6" /></svg></span><span class="pet-tab-label">Settings</span></button>
+          <button id="pet-menu" class="pet-tab pet-menu" data-slot="f" type="button"><span class="pet-tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.6" /><rect x="13.5" y="4.5" width="6" height="6" rx="1.6" /><rect x="4.5" y="13.5" width="6" height="6" rx="1.6" /><rect x="13.5" y="13.5" width="6" height="6" rx="1.6" /></svg></span><span class="pet-tab-label">Everything</span></button>
+        </div>
+      </div>
+      <p class="pet-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l5.2 1a2 2 0 0 1 1.6 2.3l-.8 4.6A3 3 0 0 1 15 20.4h-3.6a3 3 0 0 1-2.4-1.2L5.6 14.7a1.5 1.5 0 0 1 2.3-1.9z" /></svg><span class="hint-closed">Move your mouse over Senti to see what it can do</span><span class="hint-open">Pick a bubble</span></p>
+      <button id="greeting-open" class="pet-menu-link" type="button">Open the full menu</button>
     </section>
 
-    <nav class="popup-nav" role="tablist" aria-label="Popup views">
-      <button id="tab-home" type="button" role="tab" data-view="home" aria-controls="panel-home" aria-selected="true">Home</button>
-      <button id="tab-accounts" type="button" role="tab" data-view="accounts" aria-controls="panel-accounts" aria-selected="false" tabindex="-1">Accounts <span id="nav-account-count" class="nav-count">0</span></button>
-      <button id="tab-activity" type="button" role="tab" data-view="activity" aria-controls="panel-activity" aria-selected="false" tabindex="-1">Activity <span id="activity-dot" class="activity-dot" hidden aria-hidden="true"></span></button>
-    </nav>
-
-    <div id="status" class="status" tabindex="-1" hidden>
-      <span class="status-orbit" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="face-eyes"><ellipse cx="8.5" cy="10.5" rx="1.6" ry="2.1" /><ellipse cx="15.5" cy="10.5" rx="1.6" ry="2.1" /><circle class="face-glint" cx="9.1" cy="9.7" r=".65" /><circle class="face-glint" cx="16.1" cy="9.7" r=".65" /></g><path class="face-happy" d="M6.8 11.2q1.7-2.4 3.4 0M13.8 11.2q1.7-2.4 3.4 0" /><circle class="face-cheeks" cx="5.6" cy="14.2" r="1.6" /><circle class="face-cheeks" cx="18.4" cy="14.2" r="1.6" /><path class="face-mouth" d="M9.2 14.6q1.4 1.7 2.8 0q1.4 1.7 2.8 0" /><path class="face-brows" d="M5.8 7.4l4.4 2M18.2 7.4l-4.4 2" /><g class="face-grin"><path d="M8.3 14q3.7 3.8 7.4 0z" /><path class="face-fangs" d="M9.7 14.3l.7 1.3.7-1.1zM12.9 14.5l.7 1.1.7-1.3z" /></g></svg></span>
-      <div class="status-copy" role="status" aria-live="polite" aria-atomic="true">
-        <strong id="status-text"></strong><p id="status-detail"></p>
-      </div>
-      <button id="status-view" class="link" type="button" hidden>Details</button>
-      <button id="status-dismiss" class="icon-button" type="button" aria-label="Dismiss message" hidden>×</button>
-    </div>
-
-    <main class="popup-content">
-      <section id="panel-home" class="popup-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-home">
-        <div class="home-intro">
-          <div><p class="eyebrow">A little less left open</p><h2>Ready to wrap up?</h2></div>
+    <nav class="popup-nav" role="tablist" aria-label="Popup views">
+      <button id="tab-home" type="button" role="tab" data-view="home" aria-controls="panel-home" aria-selected="true">Home</button>
+      <button id="tab-accounts" type="button" role="tab" data-view="accounts" aria-controls="panel-accounts" aria-selected="false" tabindex="-1">Accounts <span id="nav-account-count" class="nav-count">0</span></button>
+      <button id="tab-activity" type="button" role="tab" data-view="activity" aria-controls="panel-activity" aria-selected="false" tabindex="-1">Activity <span id="activity-dot" class="activity-dot" hidden aria-hidden="true"></span></button>
+    </nav>
+
+    <div id="status" class="status" tabindex="-1" hidden>
+      <span class="status-orbit" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="face-eyes"><ellipse cx="8.5" cy="10.5" rx="1.6" ry="2.1" /><ellipse cx="15.5" cy="10.5" rx="1.6" ry="2.1" /><circle class="face-glint" cx="9.1" cy="9.7" r=".65" /><circle class="face-glint" cx="16.1" cy="9.7" r=".65" /></g><path class="face-happy" d="M6.8 11.2q1.7-2.4 3.4 0M13.8 11.2q1.7-2.4 3.4 0" /><circle class="face-cheeks" cx="5.6" cy="14.2" r="1.6" /><circle class="face-cheeks" cx="18.4" cy="14.2" r="1.6" /><path class="face-mouth" d="M9.2 14.6q1.4 1.7 2.8 0q1.4 1.7 2.8 0" /><path class="face-brows" d="M5.8 7.4l4.4 2M18.2 7.4l-4.4 2" /><g class="face-grin"><path d="M8.3 14q3.7 3.8 7.4 0z" /><path class="face-fangs" d="M9.7 14.3l.7 1.3.7-1.1zM12.9 14.5l.7 1.1.7-1.3z" /></g></svg></span>
+      <div class="status-copy" role="status" aria-live="polite" aria-atomic="true">
+        <strong id="status-text"></strong><p id="status-detail"></p>
+      </div>
+      <button id="status-view" class="link" type="button" hidden>Details</button>
+      <button id="status-dismiss" class="icon-button" type="button" aria-label="Dismiss message" hidden>×</button>
+    </div>
+
+    <main class="popup-content">
+      <section id="panel-home" class="popup-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-home">
+        <div class="home-intro">
+          <div><p class="eyebrow">A little less left open</p><h2>Ready to wrap up?</h2></div>
           <svg class="mascot session-art" viewBox="1 -1 70 63" width="62" height="52" aria-hidden="true" focusable="false">
             <defs><radialGradient id="h1-skin" gradientUnits="userSpaceOnUse" cx="30" cy="18" r="38"><stop offset="0" class="mascot-hi" /><stop offset="1" class="mascot-lo" /></radialGradient></defs>
             <ellipse class="mascot-shadow" cx="36" cy="60.6" rx="16" ry="2.6" />
@@ -130,76 +147,76 @@
             <path class="spark art-spark" d="M66 6v6m-3-3h6" />
             <path class="spark" d="M7 23v5m-2.5-2.5h5" />
             <circle class="spark-dot" cx="7" cy="47" r="1.6" />
-          </svg>
-        </div>
-
-        <div class="quick-action">
-          <button id="logout-all" class="primary block" type="button" aria-describedby="home-scope home-action-note" disabled>
-            <span id="logout-all-label">Sign out of all confirmed accounts</span>
-            <svg class="action-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
-          </button>
-          <p id="home-scope">Finding confirmed accounts…</p>
-          <p id="home-action-note">Tries site sign-out, then clears local session data.</p>
-        </div>
-
-        <!-- Above the single-site tools on purpose: on a bad day this is the reason the popup
-             was opened, and below the fold it might as well not exist. It also carries the
-             Home security limit, which was already the compromise signpost - just passive. -->
-        <button id="open-emergency" class="emergency-entry" type="button" aria-haspopup="dialog">
-          <span><strong>Think you've been compromised?</strong><span class="home-limit">Other sessions or stolen tokens may still work.</span></span>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-        </button>
-
-        <section class="current" id="current-site" hidden>
-          <div class="current-row">
-            <div class="current-info"><span class="label">Current site</span><strong id="current-domain"></strong></div>
-            <button id="logout-current" class="ghost small" type="button" title="Attempts site sign-out. Linked sign-in sites may also be included. Review Activity for the actual scope.">Sign out site</button>
-          </div>
-          <details id="current-options">
-            <summary>Site options <span id="current-kept" hidden>· kept</span></summary>
-            <div class="site-options-body">
-              <div class="current-options-row"><span>Cleanup priority</span><span class="badge" id="current-tier"></span></div>
-              <label class="keep" id="keep-current-label" title="Skipped by automatic and bulk account cleanup. Explicit site actions can still clear it.">
-                <input type="checkbox" id="keep-current"><span>Keep this site's local data</span>
-              </label>
-              <button id="clear-current" class="ghost small" type="button" title="Delete cookies and storage without contacting the site">Clear local data only</button>
-            </div>
-          </details>
-        </section>
-        <p id="no-current" class="no-current" hidden>Open a website to use the single-site tools.</p>
-        <button id="activity-preview" class="activity-preview" type="button"><span>Last activity</span><span id="activity-preview-text">No runs yet <span aria-hidden="true">↗</span></span></button>
-      </section>
-
-      <section id="panel-accounts" class="popup-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-accounts" hidden>
-        <div class="panel-heading"><h2>Your accounts</h2><p>Explore only as much as you need.</p></div>
-        <div id="list-actions" class="account-filters" role="group" aria-label="Account categories">
-          <button type="button" data-category="confirmed" aria-pressed="true">Confirmed <span id="count-confirmed">0</span></button>
-          <button type="button" data-category="candidates" aria-pressed="false">Candidates <span id="count-candidates">0</span></button>
-          <button type="button" data-category="other" aria-pressed="false">Other sites <span id="count-other">0</span></button>
-        </div>
-        <p id="account-help" class="account-help"></p>
-        <input id="site-filter" class="filter" type="search" placeholder="Find an account…" aria-label="Search the selected account category" autocomplete="off">
-        <section class="sites">
-          <div class="sites-head"><h3 id="list-title">Confirmed accounts</h3><span id="site-count" class="count"></span></div>
-          <ul id="site-list" class="site-list" aria-label="Confirmed accounts"></ul>
-        </section>
-      </section>
-
-      <section id="panel-activity" class="popup-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-activity" hidden>
-        <div class="panel-heading"><h2>What happened</h2><p id="last-run">No runs yet.</p></div>
-        <p class="hint" id="scope-hint"></p>
-        <p id="run-message" class="run-message" hidden></p>
-        <div id="crash-report" class="status red" hidden>
-          <strong>The previous cleanup did not finish.</strong><span id="crash-detail"></span>
-          <button id="crash-dismiss" class="link" type="button">Dismiss notice</button>
-        </div>
-        <details id="run-evidence" class="run-evidence" hidden>
-          <summary id="run-evidence-title">Last cleanup: evidence and next steps</summary>
-          <p class="hint">Local results concern this Chrome profile only. Copied tokens, other devices,
-            unseen storage-only origins, and data held in open tabs are not verified safe.</p>
-          <div id="run-evidence-sites" class="run-evidence-sites"></div>
-        </details>
-        <div id="revoke-guidance"></div>
+          </svg>
+        </div>
+
+        <div class="quick-action">
+          <button id="logout-all" class="primary block" type="button" aria-describedby="home-scope home-action-note" disabled>
+            <span id="logout-all-label">Sign out of all confirmed accounts</span>
+            <svg class="action-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+          </button>
+          <p id="home-scope">Finding confirmed accounts…</p>
+          <p id="home-action-note">Tries site sign-out, then clears local session data.</p>
+        </div>
+
+        <!-- Above the single-site tools on purpose: on a bad day this is the reason the popup
+             was opened, and below the fold it might as well not exist. It also carries the
+             Home security limit, which was already the compromise signpost - just passive. -->
+        <button id="open-emergency" class="emergency-entry" type="button" aria-haspopup="dialog">
+          <span><strong>Think you've been compromised?</strong><span class="home-limit">Other sessions or stolen tokens may still work.</span></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+
+        <section class="current" id="current-site" hidden>
+          <div class="current-row">
+            <div class="current-info"><span class="label">Current site</span><strong id="current-domain"></strong></div>
+            <button id="logout-current" class="ghost small" type="button" title="Attempts site sign-out. Linked sign-in sites may also be included. Review Activity for the actual scope.">Sign out site</button>
+          </div>
+          <details id="current-options">
+            <summary>Site options <span id="current-kept" hidden>· kept</span></summary>
+            <div class="site-options-body">
+              <div class="current-options-row"><span>Cleanup priority</span><span class="badge" id="current-tier"></span></div>
+              <label class="keep" id="keep-current-label" title="Skipped by automatic and bulk account cleanup. Explicit site actions can still clear it.">
+                <input type="checkbox" id="keep-current"><span>Keep this site's local data</span>
+              </label>
+              <button id="clear-current" class="ghost small" type="button" title="Delete cookies and storage without contacting the site">Clear local data only</button>
+            </div>
+          </details>
+        </section>
+        <p id="no-current" class="no-current" hidden>Open a website to use the single-site tools.</p>
+        <button id="activity-preview" class="activity-preview" type="button"><span>Last activity</span><span id="activity-preview-text">No runs yet <span aria-hidden="true">↗</span></span></button>
+      </section>
+
+      <section id="panel-accounts" class="popup-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-accounts" hidden>
+        <div class="panel-heading"><h2>Your accounts</h2><p>Explore only as much as you need.</p></div>
+        <div id="list-actions" class="account-filters" role="group" aria-label="Account categories">
+          <button type="button" data-category="confirmed" aria-pressed="true">Confirmed <span id="count-confirmed">0</span></button>
+          <button type="button" data-category="candidates" aria-pressed="false">Candidates <span id="count-candidates">0</span></button>
+          <button type="button" data-category="other" aria-pressed="false">Other sites <span id="count-other">0</span></button>
+        </div>
+        <p id="account-help" class="account-help"></p>
+        <input id="site-filter" class="filter" type="search" placeholder="Find an account…" aria-label="Search the selected account category" autocomplete="off">
+        <section class="sites">
+          <div class="sites-head"><h3 id="list-title">Confirmed accounts</h3><span id="site-count" class="count"></span></div>
+          <ul id="site-list" class="site-list" aria-label="Confirmed accounts"></ul>
+        </section>
+      </section>
+
+      <section id="panel-activity" class="popup-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-activity" hidden>
+        <div class="panel-heading"><h2>What happened</h2><p id="last-run">No runs yet.</p></div>
+        <p class="hint" id="scope-hint"></p>
+        <p id="run-message" class="run-message" hidden></p>
+        <div id="crash-report" class="status red" hidden>
+          <strong>The previous cleanup did not finish.</strong><span id="crash-detail"></span>
+          <button id="crash-dismiss" class="link" type="button">Dismiss notice</button>
+        </div>
+        <details id="run-evidence" class="run-evidence" hidden>
+          <summary id="run-evidence-title">Last cleanup: evidence and next steps</summary>
+          <p class="hint">Local results concern this Chrome profile only. Copied tokens, other devices,
+            unseen storage-only origins, and data held in open tabs are not verified safe.</p>
+          <div id="run-evidence-sites" class="run-evidence-sites"></div>
+        </details>
+        <div id="revoke-guidance"></div>
         <div id="activity-empty" class="activity-empty"><svg class="mascot is-sleepy" viewBox="0 0 72 64" width="72" height="64" aria-hidden="true" focusable="false">
           <defs><radialGradient id="a1-skin" gradientUnits="userSpaceOnUse" cx="30" cy="18" r="38"><stop offset="0" class="mascot-hi" /><stop offset="1" class="mascot-lo" /></radialGradient></defs>
           <ellipse class="mascot-shadow" cx="36" cy="60.6" rx="16" ry="2.6" />
@@ -235,44 +252,44 @@
           </g>
           <g class="mascot-hearts"><path d="M62 13c-1.4-2.4-4.4-1-3 1.6l3 3 3-3c1.4-2.6-1.6-4-3-1.6z" /><path d="M11 19c-1-1.8-3.3-.8-2.3 1.2l2.3 2.3 2.3-2.3c1-2-1.3-3-2.3-1.2z" /></g>
           <text class="zzz" x="55" y="17">z</text><text class="zzz" x="60" y="10">z</text>
-        </svg><strong>A fresh start</strong><p>Your cleanup results will appear here,<br>with the details when you need them.</p></div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <button id="toggle-enabled" class="automation-toggle" type="button" disabled><span class="automation-dot" aria-hidden="true"></span><span id="enabled-label">Loading…</span></button>
-      <button id="open-recovery" class="link" type="button" title="Open the recovery checklist. Use another trusted device if malware may be active here.">Recovery help <span aria-hidden="true">↗</span></button>
-    </footer>
-
-    <dialog id="signout-dialog" class="signout-dialog" aria-labelledby="signout-title signout-domain" aria-describedby="signout-pending signout-warning">
-      <div class="signout-dialog-heading">
-        <h2 id="signout-title" tabindex="-1" autofocus>Attempt sign-out?</h2>
-        <strong id="signout-domain"></strong>
-        <p id="signout-pending">Nothing has started yet. Choose an option below.</p>
-      </div>
-      <div class="signout-dialog-body">
-        <p>This attempts the site's sign-out, then clears its local session data in this Chrome profile.
-          Linked sign-in sites may also be included. It does not verify that a stolen token stops working.</p>
-        <p id="signout-warning" class="signout-warning"><strong>Think you've been hacked?</strong>
-          If malware may be active, stop and use another trusted device for recovery.</p>
-        <details id="signout-details">
-          <summary>Why recovery may need more steps</summary>
-          <p id="signout-explanation"></p>
-          <p id="signout-advice"></p>
-        </details>
-      </div>
-      <div class="signout-dialog-actions">
-        <button id="signout-recovery" class="primary small" type="button">Open recovery checklist</button>
-        <button id="signout-sessions" class="ghost small" type="button">Review active sessions</button>
-        <div class="signout-dialog-choice">
-          <button id="signout-confirm" class="ghost small" type="button">Attempt sign-out anyway</button>
-          <button id="signout-cancel" class="ghost small" type="button">Cancel</button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog id="emergency-dialog" class="signout-dialog emergency-dialog" aria-labelledby="emergency-title" aria-describedby="emergency-pending emergency-limit">
-      <div class="signout-dialog-heading">
+        </svg><strong>A fresh start</strong><p>Your cleanup results will appear here,<br>with the details when you need them.</p></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button id="toggle-enabled" class="automation-toggle" type="button" disabled><span class="automation-dot" aria-hidden="true"></span><span id="enabled-label">Loading…</span></button>
+      <button id="open-recovery" class="link" type="button" title="Open the recovery checklist. Use another trusted device if malware may be active here.">Recovery help <span aria-hidden="true">↗</span></button>
+    </footer>
+
+    <dialog id="signout-dialog" class="signout-dialog" aria-labelledby="signout-title signout-domain" aria-describedby="signout-pending signout-warning">
+      <div class="signout-dialog-heading">
+        <h2 id="signout-title" tabindex="-1" autofocus>Attempt sign-out?</h2>
+        <strong id="signout-domain"></strong>
+        <p id="signout-pending">Nothing has started yet. Choose an option below.</p>
+      </div>
+      <div class="signout-dialog-body">
+        <p>This attempts the site's sign-out, then clears its local session data in this Chrome profile.
+          Linked sign-in sites may also be included. It does not verify that a stolen token stops working.</p>
+        <p id="signout-warning" class="signout-warning"><strong>Think you've been hacked?</strong>
+          If malware may be active, stop and use another trusted device for recovery.</p>
+        <details id="signout-details">
+          <summary>Why recovery may need more steps</summary>
+          <p id="signout-explanation"></p>
+          <p id="signout-advice"></p>
+        </details>
+      </div>
+      <div class="signout-dialog-actions">
+        <button id="signout-recovery" class="primary small" type="button">Open recovery checklist</button>
+        <button id="signout-sessions" class="ghost small" type="button">Review active sessions</button>
+        <div class="signout-dialog-choice">
+          <button id="signout-confirm" class="ghost small" type="button">Attempt sign-out anyway</button>
+          <button id="signout-cancel" class="ghost small" type="button">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="emergency-dialog" class="signout-dialog emergency-dialog" aria-labelledby="emergency-title" aria-describedby="emergency-pending emergency-limit">
+      <div class="signout-dialog-heading">
         <svg class="mascot is-fierce dialog-mascot" viewBox="0 0 72 64" width="46" height="41" aria-hidden="true" focusable="false">
           <defs><radialGradient id="d1-skin" gradientUnits="userSpaceOnUse" cx="30" cy="18" r="38"><stop offset="0" class="mascot-hi" /><stop offset="1" class="mascot-lo" /></radialGradient></defs>
           <ellipse class="mascot-shadow" cx="36" cy="60.6" rx="16" ry="2.6" />
@@ -307,26 +324,26 @@
             <path class="mascot-vein" d="M54.6 15q2 .3 2.2-1.8M59.6 15q-2 .3-2.2-1.8M54.6 18q2-.3 2.2 1.8M59.6 18q-2-.3-2.2 1.8" />
           </g>
           <g class="mascot-hearts"><path d="M62 13c-1.4-2.4-4.4-1-3 1.6l3 3 3-3c1.4-2.6-1.6-4-3-1.6z" /><path d="M11 19c-1-1.8-3.3-.8-2.3 1.2l2.3 2.3 2.3-2.3c1-2-1.3-3-2.3-1.2z" /></g>
-        </svg>
-        <h2 id="emergency-title" tabindex="-1" autofocus>Start with this browser</h2>
-        <p id="emergency-pending">Nothing has started yet.</p>
-      </div>
-      <div class="signout-dialog-body">
-        <ol class="emergency-steps">
-          <li><strong>Clear this browser.</strong> <span id="emergency-scope">Deletes cookies and site data for every site with a session here.</span></li>
-          <li><strong>Secure your accounts</strong> — from another phone or computer if credential-theft software may still be on this one.</li>
-        </ol>
-        <p id="emergency-limit" class="signout-warning">Clearing signs this browser out. It cannot stop a copy someone already took; only each site can end that, which is what the recovery steps are for.</p>
-      </div>
-      <div class="signout-dialog-actions">
-        <button id="emergency-clear" class="primary small" type="button">Clear this browser now</button>
-        <div class="signout-dialog-choice">
-          <button id="emergency-recovery" class="ghost small" type="button">Open recovery steps</button>
-          <button id="emergency-cancel" class="ghost small" type="button">Cancel</button>
-        </div>
-      </div>
-    </dialog>
-
-    <script type="module" src="popup.js"></script>
-  </body>
-</html>
+        </svg>
+        <h2 id="emergency-title" tabindex="-1" autofocus>Start with this browser</h2>
+        <p id="emergency-pending">Nothing has started yet.</p>
+      </div>
+      <div class="signout-dialog-body">
+        <ol class="emergency-steps">
+          <li><strong>Clear this browser.</strong> <span id="emergency-scope">Deletes cookies and site data for every site with a session here.</span></li>
+          <li><strong>Secure your accounts</strong> — from another phone or computer if credential-theft software may still be on this one.</li>
+        </ol>
+        <p id="emergency-limit" class="signout-warning">Clearing signs this browser out. It cannot stop a copy someone already took; only each site can end that, which is what the recovery steps are for.</p>
+      </div>
+      <div class="signout-dialog-actions">
+        <button id="emergency-clear" class="primary small" type="button">Clear this browser now</button>
+        <div class="signout-dialog-choice">
+          <button id="emergency-recovery" class="ghost small" type="button">Open recovery steps</button>
+          <button id="emergency-cancel" class="ghost small" type="button">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
